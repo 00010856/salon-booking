@@ -1,8 +1,31 @@
 import { View, Text, Image, StyleSheet, TouchableOpacity } from 'react-native'
-import React from 'react'
+import React, { useContext } from 'react'
 import Colors from '../../Utils/Colors'
+import { client } from '../../Utils/KindConfig';
+import { AuthContext } from '../../../App';
 
 export default function LoginScreen() {
+  
+  const {auth,setAuth} = useContext(AuthContext);
+  
+  const handleSignUp = async () => {
+    const token = await client.register();
+    if (token) {
+      console.log("Authenticate Successfully!")
+      setAuth(true)
+      // User was authenticated
+    }
+  };
+  
+  const handleSignIn = async () => {
+    const token = await client.login();
+    if (token) {
+      console.log("Authenticate Successfully!")
+      setAuth(true)
+      // User was authenticated
+    }
+  };
+  
   return (
     <View style={{alignItems:'center', backgroundColor: Colors.LIGHTPURPLE}}>
           <Image source={require('./../../../assets/images/salon illustration.png')}
@@ -14,11 +37,13 @@ export default function LoginScreen() {
              </Text>
             <Text style={{fontFamily: 'Verdana', fontSize: 20, color: Colors.BLACK, marginTop: 20}}>Explore salon in your area!</Text>
 
-            <TouchableOpacity onPress={()=> console.log("Click Sign In")} style={styles.button}>
+            <TouchableOpacity onPress={handleSignIn} style={styles.button}>
               <Text style={{textAlign: 'center', fontFamily: 'Verdana', color: Colors.WHITE, fontWeight: 'bold', fontSize: 20}}>Sign In</Text>
             </TouchableOpacity>
 
-            <Text style= {{marginTop: 10, color: Colors.PRIMARY, textAlign: 'center', fontFamily: 'Verdana', fontSize: 18, fontWeight: 'bold'}}> Create New Account</Text>
+            <TouchableOpacity onPress={handleSignUp}>
+              <Text style={{textAlign: 'center', fontFamily: 'Verdana', color: Colors.PRIMARY, fontWeight: 'bold', fontSize: 18, marginTop: 20}}>Create New Account</Text>
+            </TouchableOpacity>
 
 
           </View>
