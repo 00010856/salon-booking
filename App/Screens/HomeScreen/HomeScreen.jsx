@@ -16,8 +16,8 @@ export default function HomeScreen() {
   };
   
   return (
-    <View>
-      <Button title='Logout' onPress={handleLogout}/>
+    <View style={{padding: 20, marginTop: 25}}>
+      <Header/>
     </View>
   )
 }
