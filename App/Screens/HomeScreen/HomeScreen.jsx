@@ -3,6 +3,7 @@ import React, { useContext } from 'react'
 import { client } from '../../Utils/KindConfig';
 import { AuthContext } from '../../../App';
 import Header from '../../Components/Header';
+import Slider from './Slider';
 
 export default function HomeScreen() {
   
