@@ -18,7 +18,12 @@ export default function HomeScreen() {
   
   return (
     <View style={{padding: 20, marginTop: 25}}>
+      {/* Header */}
       <Header/>
+      {/* Slider */}
+      <Slider/>
+      {/* Category */}
+      {/* Slon list */}
     </View>
   )
 }

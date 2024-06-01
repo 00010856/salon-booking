@@ -34,11 +34,8 @@ export default function Header() {
         </View>
         {/* Search bar section */}
         <View style={styles.searchBarContainer}>
-            <TextInput placeholder='Search'
-            style={styles.textInput}/>
-            <View style={styles.searchButton}>
-                <FontAwesome name='search' size={24} color={Colors.PRIMARY} />
-            </View>
+            <FontAwesome name='search' size={24} color={Colors.PRIMARY} />
+            <TextInput placeholder='Search'/>
         </View>
     </View>
     </>
@@ -57,8 +54,8 @@ const styles = StyleSheet.create({
         marginLeft: -20,
         marginRight: -20,
         backgroundColor: Colors.PRIMARY,
-        borderBottomLeftRadius: 25,
-        borderBottomRightRadius: 25
+        borderBottomLeftRadius: 20,
+        borderBottomRightRadius: 20
     },
     profileContainer: {
         display: 'flex',
@@ -85,11 +82,12 @@ const styles = StyleSheet.create({
         marginTop: 15,
         display: 'flex',
         flexDirection: 'row',
-        gap: 20
-    },
-    searchButton: {
-        backgroundColor: Colors.WHITE,
+        gap: 15,
         padding: 10,
-        borderRadius: 8
+        paddingHorizontal: 16,
+        backgroundColor: Colors.WHITE,
+        borderRadius: 8,
+        fontSize: 16,
+        fontFamily: 'verdana'
     }
 })
