@@ -3,6 +3,8 @@ export default{
     PRIMARY: '#7540f5',
     WHITE: '#FFF',
     SECONDARY: '#B8A2D6',
-    LIGHTPURPLE: '#FAEAFF'
+    LIGHTPURPLE: '#FAEAFF',
+    ICONBG: '#C1B2C6',
+    ICON: '#e5dfe7'
 
 }

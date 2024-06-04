@@ -6,10 +6,21 @@ import { client } from './App/Utils/KindConfig';
 import { createContext, useEffect, useState } from 'react';
 import { NavigationContainer } from '@react-navigation/native';
 import TabNavigation from './App/Navigations/TabNavigation';
+import { useFonts } from 'expo-font';
 
 export const AuthContext=createContext();
 
 export default function App() {
+  
+  const [fontsLoaded] = useFonts({
+    'Outfit': require('./assets/fonts/Outfit-Regular.ttf'),
+    'Outfit-medium': require('./assets/fonts/Outfit-Medium.ttf'),
+    'Outfit-bold': require('./assets/fonts/Outfit-Bold.ttf'),
+    'Poppins': require('./assets/fonts/Poppins-Regular.ttf'),
+    'Poppins-medium': require('./assets/fonts/Poppins-Medium.ttf'),
+    'Poppins-bold': require('./assets/fonts/Poppins-Bold.ttf'),
+    'Verdana': require('./assets/fonts/Verdana.ttf'),
+  })
   
   const [auth,setAuth] = useState(false);
   

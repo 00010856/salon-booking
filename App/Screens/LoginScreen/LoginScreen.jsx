@@ -3,6 +3,7 @@ import React, { useContext } from 'react'
 import Colors from '../../Utils/Colors'
 import { client } from '../../Utils/KindConfig';
 import { AuthContext } from '../../../App';
+import * as SecureStore from 'expo-secure-store';
 
 export default function LoginScreen() {
   
