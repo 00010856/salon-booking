@@ -50,17 +50,17 @@ export default function Category() {
         },
         {
           id: 3,
-          name: 'Make Up',
+          name: 'Make \nUp',
           icon: CategoryIcon3
         },
         {
           id: 4,
-          name: 'Brow and Lashes',
+          name: 'Brow \n and Lashes',
           icon: CategoryIcon4
         },
         {
           id: 5,
-          name: 'Aesthetic Medicine',
+          name: 'Aesthetic \nMedicine',
           icon: CategoryIcon5
         },
         {
@@ -70,12 +70,12 @@ export default function Category() {
         },
         {
             id: 7,
-            name: 'Skin Care',
+            name: 'Skin \n Care',
             icon: CategoryIcon7
         },
         {
             id: 8,
-            name: 'Hair Removal',
+            name: 'Hair \n Removal',
             icon: CategoryIcon8
         },
         {

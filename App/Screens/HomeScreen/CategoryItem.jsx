@@ -4,8 +4,8 @@ import Colors from '../../Utils/Colors'
 
 export default function CategoryItem({category}) {
   return (
-    <View style = {styles.container}>
-        <View>
+    <View>
+        <View style = {styles.container}>
             <Image source={category.icon} //{{uri:category.icon}} 
             style={{width: 40, height: 40}}/>
                 
@@ -14,7 +14,8 @@ export default function CategoryItem({category}) {
                 fontSize: 10,
                 fontFamily: 'Verdana',
                 textAlign: 'center',
-                marginTop: 10
+                marginTop: 10,
+                marginLeft: -10
                 }}>{category.name}</Text>
     </View>
   )
@@ -29,6 +30,5 @@ const styles = StyleSheet.create({
         objectFit: 'contain',
         justifyContent: 'center',
         alignItems: 'center',
-        width: 100
     }
 })
