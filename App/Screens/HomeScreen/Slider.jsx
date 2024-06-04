@@ -6,6 +6,7 @@ import { db } from './../../Configs/FirebaseConfig'
 import SliderImage1 from './../../../assets/images/ozbechka.jpg'
 import SliderImage2 from './../../../assets/images/inhype.jpg'
 import SliderImage3 from './../../../assets/images/forme.jpg'
+import Heading from '../../Components/Heading'
 
 export default function Slider() {
   
@@ -47,19 +48,14 @@ const sliderList = [
 
     return (
     <View>
-      <Text style={{
-        fontFamily: 'Verdana', fontWeight: 'bold', padding: 20, 
-        paddingLeft: 20, paddingTop: 20
-      }}>
-        #Specials offer
-      </Text>
+      <Heading text={'#Speical offers'}/>
       <FlatList
         data = {sliderList}
         horizontal = {true}
         showsHorizontalScrollIndicator = {false}
         renderItem={({item, index}) => (
           <Image source={item.image}  // {{uri:item.imageUrl}}
-          style={{ width: 350, height: 120, borderRadius: 15, marginRight: 20 }}
+          style={{ width: 350, height: 130, borderRadius: 15, marginRight: 20 }}
            /> 
         )}
       />

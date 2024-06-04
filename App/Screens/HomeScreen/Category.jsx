@@ -14,6 +14,7 @@ import CategoryIcon6 from './../../../assets/images/massage icon color.png'
 import CategoryIcon7 from './../../../assets/images/facial icon color.png'
 import CategoryIcon8 from './../../../assets/images/laser icon color.png'
 import CategoryIcon9 from './../../../assets/images/barber icon color.png'
+import Heading from '../../Components/Heading'
 
 
 export default function Category() {
@@ -87,14 +88,8 @@ export default function Category() {
 
     return (
     <View>
-     <View style = {{padding: 20, display: 'flex', 
-     flexDirection: 'row', justifyContent: 'space-between',
-     marginTop: 10}}>
-      <Text 
-      style = {{ fontFamily: 'Verdana', fontWeight: 'bold' }}>
-        Category
-      </Text>
-        <Text style={{color: Colors.PRIMARY, fontFamily: 'Verdana'}}>View all</Text>
+     <View>
+      <Heading text={'Category'} isVewAll={true} />
      </View>
 
      <FlatList

@@ -8,7 +8,8 @@ export default function CategoryItem({category}) {
         <View style = {{padding: 15, 
             backgroundColor:Colors.ICON,
             borderRadius: 99,
-            marginRight: 15}}>
+            marginRight: 15,
+            alignItems: 'center'}}>
             <Image source={category.icon} //{{uri:category.icon}} 
             style={{width: 40, height: 40}}/>
         </View>
