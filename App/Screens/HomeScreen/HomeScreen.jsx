@@ -1,17 +1,18 @@
-import { View, Text, Button } from 'react-native'
+import { View, Text, Button, ScrollView } from 'react-native'
 import React, { useContext } from 'react'
 import { client } from '../../Utils/KindConfig';
 import { AuthContext } from '../../../App';
 import Header from '../../Components/Header';
 import Slider from './Slider';
 import Category from './Category';
+import PopularBusiness from './PopularBusiness';
 
 export default function HomeScreen() {
   
   const {auth,setAuth} = useContext(AuthContext)
 
   return (
-    <View style={{padding: 20, marginTop: 25}}>
+    <ScrollView style={{padding: 20, marginTop: 25}}>
       {/* Header */}
       <Header/>
       {/* Slider */}
@@ -19,6 +20,11 @@ export default function HomeScreen() {
       {/* Category */}
       <Category/>
       {/* Slon list */}
-    </View>
+      <PopularBusiness/>
+
+      <View style = {{height: 50}}>
+
+      </View>
+    </ScrollView>
   )
 }

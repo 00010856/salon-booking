@@ -1,0 +1,85 @@
+import React from 'react';
+import { View, Text, Image } from 'react-native';
+import Colors from '../../Utils/Colors';
+
+export default function PopularBusinessCard({ business, fontFamily }) {
+  return (
+    <View style={{
+      marginLeft: 20,
+      padding: 10,
+      backgroundColor: Colors.WHITE,
+      borderRadius: 15,
+      width: 220, 
+    }}>
+      <Image
+        source={business.image} 
+        style={{
+          width: 200,
+          height: 130,
+          borderRadius: 15,
+        }}
+      />
+      <View style={{ marginTop: 10}}>
+        <Text style={[styles.name, { fontFamily: fontFamily }]}>{business.name}</Text>
+        <Text style={[styles.address, { fontFamily: fontFamily }]}>{business.address}</Text>
+        <View style={styles.ratingContainer}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
+            <Image
+              source={require('./../../../assets/images/star.png')}
+              style={{ width: 15, height: 15 }}
+            />
+            <Text style={{ fontFamily: fontFamily }}>4.5</Text>
+          </View>
+        </View>
+        <View style={styles.categoryContainer}>
+          {business.category.map((category, index) => (
+            <Text key={index} style={styles.category}>{truncateText(category)}</Text>
+          ))}
+        </View>
+      </View>
+    </View>
+  );
+}
+
+const styles = {
+  name: {
+    fontSize: 14,
+    fontWeight: 'bold',
+  },
+  address: {
+    fontSize: 12,
+    color: Colors.GRAY,
+    marginTop: 5
+  },
+  ratingContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 5,
+  },
+  categoryContainer: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    marginTop: 5,
+    maxWidth: 200,
+    justifyContent: 'flex-end'
+  },
+  category: {
+    backgroundColor: Colors.PRIMARY,
+    color: Colors.WHITE,
+    paddingVertical: 3,
+    paddingHorizontal: 6,
+    fontSize: 12,
+    borderRadius: 5,
+    marginRight: 5,
+    overflow: 'hidden',
+    maxWidth: 100,
+    marginBottom: 5,
+  },
+};
+
+function truncateText(text, maxLength = 10) {
+  if (text.length > maxLength) {
+    return text.substring(0, maxLength - 3) + '...';
+  }
+  return text;
+}

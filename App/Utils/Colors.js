@@ -5,6 +5,7 @@ export default{
     SECONDARY: '#B8A2D6',
     LIGHTPURPLE: '#FAEAFF',
     ICONBG: '#C1B2C6',
-    ICON: '#e5dfe7'
+    ICON: '#e5dfe7',
+    GRAY: '#888888'
 
 }

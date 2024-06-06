@@ -4,6 +4,7 @@ import Colors from '../../Utils/Colors'
 import { collection, getDocs, query } from 'firebase/firestore'
 import { db } from '../../Configs/FirebaseConfig'
 import CategoryItem from './CategoryItem'
+import Heading from '../../Components/Heading'
 
 import CategoryIcon1 from './../../../assets/images/hair icon color.png'
 import CategoryIcon2 from './../../../assets/images/nail2 icon color.png'
@@ -14,7 +15,6 @@ import CategoryIcon6 from './../../../assets/images/massage icon color.png'
 import CategoryIcon7 from './../../../assets/images/facial icon color.png'
 import CategoryIcon8 from './../../../assets/images/laser icon color.png'
 import CategoryIcon9 from './../../../assets/images/barber icon color.png'
-import Heading from '../../Components/Heading'
 
 
 export default function Category() {
@@ -75,7 +75,7 @@ export default function Category() {
         },
         {
             id: 8,
-            name: 'Hair \n Removal',
+            name: 'Hair Removal',
             icon: CategoryIcon8
         },
         {
