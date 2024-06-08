@@ -5,6 +5,7 @@ import { collection, getDocs, query } from 'firebase/firestore'
 import { db } from '../../Configs/FirebaseConfig'
 import CategoryItem from './CategoryItem'
 import Heading from '../../Components/Heading'
+import { useNavigation } from '@react-navigation/native'
 
 import CategoryIcon1 from './../../../assets/images/hair icon color.png'
 import CategoryIcon2 from './../../../assets/images/nail2 icon color.png'
@@ -37,6 +38,8 @@ export default function Category() {
     }
     */}
 
+    const navigation = useNavigation();
+
     const categoryList = [
         {
           id: 1,
@@ -50,17 +53,17 @@ export default function Category() {
         },
         {
           id: 3,
-          name: 'Make \nUp',
+          name: 'Make Up',
           icon: CategoryIcon3
         },
         {
           id: 4,
-          name: 'Brow \n and Lashes',
+          name: 'Brow and Lashes',
           icon: CategoryIcon4
         },
         {
           id: 5,
-          name: 'Aesthetic \nMedicine',
+          name: 'Aesthetic Medicine',
           icon: CategoryIcon5
         },
         {
@@ -70,7 +73,7 @@ export default function Category() {
         },
         {
             id: 7,
-            name: 'Skin \n Care',
+            name: 'Skin Care',
             icon: CategoryIcon7
         },
         {
@@ -98,7 +101,8 @@ export default function Category() {
         style = {{marginLeft: 20}}
         showsHorizontalScrollIndicator = {false}
         renderItem={({item, index}) => (
-            <CategoryItem category = {item} key = {index}/>
+            <CategoryItem category = {item} key = {index}
+            onCategoryPress={(category)=>navigation.push('business-list', {category:item.name})}/>
         )}
      />
     </View>

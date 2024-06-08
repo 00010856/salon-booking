@@ -6,6 +6,7 @@ import BookingScreen from '../Screens/BookingScreen/BookingScreen';
 import ProfileScreen from '../Screens/ProfileScreen/ProfileScreen';
 import Colors from '../Utils/Colors';
 import { Ionicons } from '@expo/vector-icons';
+import HomeNavigation from './HomeNavigation';
 
 const Tab = createBottomTabNavigator();
 
@@ -14,7 +15,7 @@ export default function TabNavigation() {
     <Tab.Navigator screenOptions={{
       headerShown: false, 
       tabBarActiveTintColor: Colors.PRIMARY}}>
-        <Tab.Screen name='home' component={HomeScreen}
+        <Tab.Screen name='home' component={HomeNavigation}
             options={{
               tabBarIcon:({color, size}) => (
                 <Ionicons name="home" size={24} color={color} />
