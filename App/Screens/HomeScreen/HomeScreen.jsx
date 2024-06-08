@@ -12,7 +12,7 @@ export default function HomeScreen() {
   const {auth,setAuth} = useContext(AuthContext)
 
   return (
-    <ScrollView style={{padding: 20, marginTop: 25}}>
+    <ScrollView style={{padding: 20, marginTop: 28}}>
       {/* Header */}
       <Header/>
       {/* Slider */}
