@@ -3,8 +3,8 @@ import React, { useEffect } from 'react';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import Colors from '../../Utils/Colors';
-import { businessList } from './../HomeScreen/PopularBusiness';
 import BusinessListCard from './BusinessListCard'; 
+import { businessList } from '../../Data/BusinessList';
 
 export default function BusinessListByCategoryScreen() {
   const { params: { category } } = useRoute();
