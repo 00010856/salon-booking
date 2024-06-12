@@ -1,57 +1,61 @@
-import { View, Text, FlatList } from 'react-native'
-import React, { useEffect, useState } from 'react'
-import Colors from '../../Utils/Colors'
-import { collection, getDocs, query } from 'firebase/firestore'
-import { db } from '../../Configs/FirebaseConfig'
-import CategoryItem from './CategoryItem'
-import Heading from '../../Components/Heading'
-import { useNavigation } from '@react-navigation/native'
-import categoryList from '../../Data/CategoryList'
-
+import { View, Text, FlatList, StyleSheet } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import Colors from '../../Utils/Colors';
+import { collection, getDocs, query } from 'firebase/firestore';
+import { db } from '../../Configs/FirebaseConfig';
+import CategoryItem from './CategoryItem';
+import Heading from '../../Components/Heading';
+import { useNavigation } from '@react-navigation/native';
 
 export default function Category() {
-  
-   { /* const [categoryList, setCategoryList] = useState([]);
+  const [categoryList, setCategoryList] = useState([]);
+  const navigation = useNavigation();
 
-    useEffect(() => {
-        GetCategoryList()
-    },[]) 
+  useEffect(() => {
+    const fetchCategories = async () => {
+      setCategoryList([]);
+      const q = query(collection(db, 'Category'));
+      const querySnapshot = await getDocs(q);
+      const categories = querySnapshot.docs.map(doc => doc.data());
 
-    const GetCategoryList = async() => {
-        setCategoryList([])
-        const q = query(collection(db, 'Category'));
-        const querySnapshot = await getDocs(q);
+      // Sort categories by id
+      categories.sort((a, b) => a.id - b.id);
 
-        querySnapshot.forEach((doc) => {
-            console.log(doc.data());
-            setCategoryList(prev=>[...prev, doc.data()])
-        })
-    }
-   
-  */}
+      setCategoryList(categories);
+    };
 
-    const navigation = useNavigation();
+    fetchCategories();
+  }, []);
 
-  
-
-    return (
+  return (
     <View>
-     <View>
-      <Heading text={'Category'} 
-               isVewAll={true} 
-               onPressViewAll={() => navigation.navigate('CategoryList')}/>
-     </View>
+      <View>
+        <Heading
+          text="Category"
+          isVewAll={true}
+          onPressViewAll={() => navigation.navigate('CategoryList')}
+        />
+      </View>
 
-     <FlatList
-        data = {categoryList}
-        horizontal = {true}
-        style = {{marginLeft: 20}}
-        showsHorizontalScrollIndicator = {false}
-        renderItem={({item, index}) => (
-            <CategoryItem category = {item} key = {index}
-            onCategoryPress={(category)=>navigation.push('business-list', {category:item.name})}/>
+      <FlatList
+        data={categoryList}
+        horizontal
+        style={styles.flatList}
+        showsHorizontalScrollIndicator={false}
+        keyExtractor={(item, index) => index.toString()}
+        renderItem={({ item }) => (
+          <CategoryItem
+            category={item}
+            onCategoryPress={() => navigation.push('business-list', { category: item.name })}
+          />
         )}
-     />
+      />
     </View>
-  )
+  );
 }
+
+const styles = StyleSheet.create({
+  flatList: {
+    marginLeft: 20,
+  },
+});

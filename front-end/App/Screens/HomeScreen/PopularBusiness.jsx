@@ -4,13 +4,12 @@ import Heading from '../../Components/Heading'
 import { collection, doc, getDocs, query, limit } from 'firebase/firestore'
 import { db } from '../../Configs/FirebaseConfig'
 import PopularBusinessCard from './PopularBusinessCard'
-import { businessList } from '../../Data/BusinessList'
 
 
 
 export default function PopularBusiness() {
   
-    {/* const [businessList, setBusinessList] = useState([]);
+    const [businessList, setBusinessList] = useState([]);
     
     useEffect(() => {
         GetBusinessList();
@@ -26,7 +25,8 @@ export default function PopularBusiness() {
             setBusinessList(prev=>[...prev, doc.data()])
         })
     } 
-    */}
+
+    
 
 
     return (
@@ -49,4 +49,3 @@ export default function PopularBusiness() {
     </View>
   )
 }
-
