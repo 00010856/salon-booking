@@ -1,28 +1,39 @@
-import { View, Text, TouchableOpacity, FlatList, ActivityIndicator } from 'react-native';
 import React, { useEffect, useState } from 'react';
+import { View, Text, TouchableOpacity, FlatList, ActivityIndicator } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import Colors from '../../Utils/Colors';
 import BusinessListCard from './BusinessListCard'; 
-import { businessList } from '../../Data/BusinessList';
+import { collection, getDocs, query, where } from 'firebase/firestore'; 
+import { db } from '../../Configs/FirebaseConfig'; 
 
 export default function BusinessListByCategoryScreen() {
   const { params: { category } } = useRoute();
   const navigation = useNavigation();
-  
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [businessList, setBusinessList] = useState([]);
 
   useEffect(() => {
-    setLoading(true)
-    console.log("Category", category);
-    setLoading(false)
-  }, [category]);
+    navigation.setOptions({
+      headerShown: false,
+      headerTitle: category
+    });
+    getBusinessList();
+  }, []);
 
-  const getBusinessByCategory = (category) => {
-    return businessList.filter(business => business.category.includes(category));
+  const getBusinessList = async() => {
+    setLoading(true);
+    try {
+      const q = query(collection(db, 'BusinessList'), where('category', 'array-contains-any', [category]));
+      const querySnapshot = await getDocs(q);
+      const businesses = querySnapshot.docs.map(doc => doc.data());
+      setBusinessList(businesses);
+    } catch (error) {
+      console.error('Error fetching businesses:', error);
+    } finally {
+      setLoading(false);
+    }
   };
-
-  const filteredBusinessList = getBusinessByCategory(category);
 
   return (
     <View style={styles.container}>
@@ -36,31 +47,27 @@ export default function BusinessListByCategoryScreen() {
         </TouchableOpacity>
       </View>
     
-      {businessList?.length>0&&loading==false? <FlatList
-        data={filteredBusinessList}
-        onRefresh={getBusinessByCategory}
-        refreshing={loading}
-        keyExtractor={(item) => item.name}
-        renderItem={({ item, index }) => (
-          <BusinessListCard 
-            business={item} 
-            key={index} 
-          />
-        )}
-        contentContainerStyle={styles.listContainer}
-      />:
-      loading?<ActivityIndicator
-          size={'large'}
+      {loading ? (
+        <ActivityIndicator
+          size="large"
           color={Colors.PRIMARY}
-          style={{marginTop: '60%'}}
-      />:
-      <Text style={{
-        fontSize: 18,
-        fontWeight: 'bold',
-        color: Colors.GRAY,
-        marginTop: '50%',
-        alignItems: 'center'
-      }}>No Business Found</Text>}
+          style={{ marginTop: '60%' }}
+        />
+      ) : businessList.length > 0 ? (
+        <FlatList
+          data={businessList}
+          keyExtractor={(item) => item.name}
+          renderItem={({ item, index }) => (
+            <BusinessListCard 
+              business={item} 
+              key={index} 
+            />
+          )}
+          contentContainerStyle={styles.listContainer}
+        />
+      ) : (
+        <Text style={styles.noBusinessText}>No Businesses Found</Text>
+      )}
     </View>
   );
 }
@@ -76,7 +83,7 @@ const styles = {
     backgroundColor: Colors.PRIMARY,
     marginHorizontal: -20,
     padding: 5,
-    marginBottom: 5
+    marginBottom: 5,
   },
   backButton: {
     flexDirection: 'row',
@@ -92,5 +99,12 @@ const styles = {
   },
   listContainer: {
     paddingBottom: 20,
+  },
+  noBusinessText: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: Colors.GRAY,
+    marginTop: '50%',
+    textAlign: 'center',
   },
 };
