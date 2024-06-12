@@ -1,14 +1,16 @@
-import { View, Text, StyleSheet } from 'react-native'
+import { View, Text, StyleSheet, TouchableOpacity } from 'react-native'
 import React from 'react'
 import Colors from '../Utils/Colors'
 
-export default function Heading({text, isVewAll=false}) {
+export default function Heading({text, isVewAll=false, onPressViewAll}) {
   return (
     <View style={styles.container}>
       <Text style = {styles.heading}>
         {text}
       </Text>
-      {isVewAll && <Text style={{color: Colors.PRIMARY, marginRight: 10}}>View All</Text>}
+      {isVewAll && <TouchableOpacity onPress={onPressViewAll}>
+          <Text style={styles.viewAllText}>View All</Text>
+        </TouchableOpacity>}
     </View>
   )
 }
@@ -26,5 +28,8 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-between'
+    },
+    viewAllText: {
+      color: Colors.PRIMARY
     }
 })

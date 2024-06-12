@@ -1,5 +1,5 @@
-import { View, Text, TouchableOpacity, FlatList } from 'react-native';
-import React, { useEffect } from 'react';
+import { View, Text, TouchableOpacity, FlatList, ActivityIndicator } from 'react-native';
+import React, { useEffect, useState } from 'react';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import Colors from '../../Utils/Colors';
@@ -9,9 +9,13 @@ import { businessList } from '../../Data/BusinessList';
 export default function BusinessListByCategoryScreen() {
   const { params: { category } } = useRoute();
   const navigation = useNavigation();
+  
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
+    setLoading(true)
     console.log("Category", category);
+    setLoading(false)
   }, [category]);
 
   const getBusinessByCategory = (category) => {
@@ -32,8 +36,10 @@ export default function BusinessListByCategoryScreen() {
         </TouchableOpacity>
       </View>
     
-      {businessList?.length>0? <FlatList
+      {businessList?.length>0&&loading==false? <FlatList
         data={filteredBusinessList}
+        onRefresh={getBusinessByCategory}
+        refreshing={loading}
         keyExtractor={(item) => item.name}
         renderItem={({ item, index }) => (
           <BusinessListCard 
@@ -43,10 +49,17 @@ export default function BusinessListByCategoryScreen() {
         )}
         contentContainerStyle={styles.listContainer}
       />:
+      loading?<ActivityIndicator
+          size={'large'}
+          color={Colors.PRIMARY}
+          style={{marginTop: '60%'}}
+      />:
       <Text style={{
         fontSize: 18,
         fontWeight: 'bold',
-        color: Colors.GRAY
+        color: Colors.GRAY,
+        marginTop: '50%',
+        alignItems: 'center'
       }}>No Business Found</Text>}
     </View>
   );

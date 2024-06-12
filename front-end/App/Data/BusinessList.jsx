@@ -16,7 +16,7 @@ const businessList = [
     {
         about: 'For Me is a beauty and health space with the most extensive skincare menu, exclusive programs and technologies',
         address: 'Tashkent, st. Mahatma Gandhi 14',
-        category: ['Hair', 'Nail', 'Make Up', 'Brow and Lashes', 'Aesthetic Medicine', 'Massage', 'Skin Care', 'Hair Removal'],
+        category: ['Hair', 'Nail', 'Make Up', 'Brow and Lashes', 'Aesthetic Medicine', 'Massage', 'Skin Care', 'Hair Removal', 'Barber'],
         contact: '+998 99-028-45-05',
         image: forme,
         name: 'For Me',

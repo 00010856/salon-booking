@@ -1,64 +1,51 @@
-import { View, Text, FlatList, Image } from 'react-native'
-import React, { useEffect, useState } from 'react'
-import { collection, query, getDocs } from 'firebase/firestore'
-import { db } from './../../Configs/FirebaseConfig'
-
-import SliderImage1 from './../../../assets/images/ozbechka.jpg'
-import SliderImage2 from './../../../assets/images/inhype.jpg'
-import SliderImage3 from './../../../assets/images/forme.jpg'
-import Heading from '../../Components/Heading'
+import React, { useEffect, useState } from 'react';
+import { View, Text, FlatList, Image, ActivityIndicator } from 'react-native';
+import { collection, query, getDocs } from 'firebase/firestore';
+import { db } from './../../Configs/FirebaseConfig';
+import Heading from '../../Components/Heading';
 
 export default function Slider() {
-  
-  {/* const [sliderList,setSliderList] = useState([]);
-  
+  const [sliderList, setSliderList] = useState([]);
+  const [loading, setLoading] = useState(true);
+
   useEffect(() => {
-      GetSliderList();
-  },[]);
-  
-  const GetSliderList = async() => {
+    GetSliderList();
+  }, []);
+
+  const GetSliderList = async () => {
     setSliderList([]); //set slider list empty initially
+    setLoading(true);
     const q = query(collection(db, 'Slider'));
-    const querySnapshot = await getDocs(q)
+    const querySnapshot = await getDocs(q);
 
+    const fetchedData = [];
     querySnapshot.forEach((doc) => {
-      console.log(doc.data());
-      setSliderList(prev => [...prev, doc.data()]);
-    })
-  }
-*/}
+      fetchedData.push(doc.data());
+    });
 
-const sliderList = [
-  {
-    id: 1,
-    name: 'Slider 1',
-    image: SliderImage1
-  },
-  {
-    id: 2,
-    name: 'Slider 2',
-    image: SliderImage2,
-  },
-  {
-    id: 3,
-    name: 'Slider 3',
-    image: SliderImage3
-  }
-]
+    setSliderList(fetchedData);
+    setLoading(false);
+    console.log("Slider List:", fetchedData); // Log fetched data to console
+  };
 
-    return (
+  return (
     <View>
-      <Heading text={'#Speical offers'}/>
-      <FlatList
-        data = {sliderList}
-        horizontal = {true}
-        showsHorizontalScrollIndicator = {false}
-        renderItem={({item, index}) => (
-          <Image source={item.image}  // {{uri:item.imageUrl}}
-          style={{ width: 350, height: 130, borderRadius: 15, marginRight: 20 }}
-           /> 
-        )}
-      />
+      <Heading text={'#Special offers'} />
+      {loading ? (
+        <ActivityIndicator size="large" color="#0000ff" />
+      ) : (
+        <FlatList
+          data={sliderList}
+          horizontal={true}
+          showsHorizontalScrollIndicator={false}
+          renderItem={({ item, index }) => (
+            <Image
+              source={{ uri: item.imageUrl }}
+              style={{ width: 350, height: 130, borderRadius: 15, marginRight: 20 }}
+            />
+          )}  
+        />
+      )}
     </View>
-  )
+  );
 }

@@ -15,7 +15,7 @@ export default function Category() {
 
     useEffect(() => {
         GetCategoryList()
-    },[])
+    },[]) 
 
     const GetCategoryList = async() => {
         setCategoryList([])
@@ -37,7 +37,9 @@ export default function Category() {
     return (
     <View>
      <View>
-      <Heading text={'Category'} isVewAll={true} />
+      <Heading text={'Category'} 
+               isVewAll={true} 
+               onPressViewAll={() => navigation.navigate('CategoryList')}/>
      </View>
 
      <FlatList
