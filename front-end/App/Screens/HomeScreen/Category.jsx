@@ -33,7 +33,7 @@ export default function Category() {
         <Heading
           text="Category"
           isVewAll={true}
-          onPressViewAll={() => navigation.navigate('CategoryList')}
+          onPressViewAll={() => navigation.navigate('category-list')}
         />
       </View>
 

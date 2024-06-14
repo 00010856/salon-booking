@@ -1,19 +1,23 @@
 import React, { useState } from 'react';
-import { View, Text, Image, StyleSheet, ActivityIndicator } from 'react-native';
+import { View, Text, Image, StyleSheet, ActivityIndicator, TouchableOpacity } from 'react-native';
 import Colors from '../../Utils/Colors';
+import { useNavigation, useRoute } from '@react-navigation/native';
 
 export default function BusinessListCard({ business, fontFamily }) {
   const [loading, setLoading] = useState(true); 
+  const navigation = useNavigation();
 
   return (
-    <View style={{
+    <TouchableOpacity style={{
       padding: 10,
       margin: 10,
       borderRadius: 15,
       backgroundColor: Colors.WHITE,
       flexDirection: 'row',
       alignItems: 'center',
-    }}>
+    }}
+    onPress={() => navigation.navigate('business-detail', { businessid: business.id })}
+    >
       <View style={{ marginRight: 10 }}>
         <Image
           source={{uri:business.imageUrl}}
@@ -44,7 +48,7 @@ export default function BusinessListCard({ business, fontFamily }) {
           <Text style={{ fontFamily: 'Verdana' }}>4.5</Text>
         </View>
       </View>
-    </View>
+    </TouchableOpacity>
   );
 }
 
