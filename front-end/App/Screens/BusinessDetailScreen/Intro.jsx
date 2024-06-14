@@ -8,7 +8,7 @@ export default function Intro({business}) {
     const navigation = useNavigation();
     
     return (
-    <View style={{ marginTop: 48}}>
+    <View>
      <View style={{
         position: 'absolute',
         zIndex: 10,
@@ -16,7 +16,8 @@ export default function Intro({business}) {
         flexDirection: 'row',
         justifyContent: 'space-between',
         width: '100%',
-        padding: 20
+        padding: 20,
+        paddingTop: 58
      }}>
         <TouchableOpacity onPress={() => navigation.goBack()}>
             <Ionicons name="arrow-back-outline" size={30} color="white" />
@@ -28,7 +29,7 @@ export default function Intro({business}) {
      <Image source={{uri:business.imageUrl}}
             style={{
                 width: '100%',
-                height: 200,
+                height: 250,
             }}
       />
     </View>

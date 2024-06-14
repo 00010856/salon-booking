@@ -6,7 +6,7 @@ import Colors from '../../Utils/Colors';
 import { db } from '../../Configs/FirebaseConfig';
 import Intro from './Intro';
 
-export default function BusinessDetail() {
+export default function BusinessDetailScreen() {
     const { businessid } = useLocalSearchParams();
     const [business, setBusiness] = useState();
     const [loading, setLoading] = useState(false);

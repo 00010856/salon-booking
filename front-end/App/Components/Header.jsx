@@ -50,13 +50,14 @@ const styles = StyleSheet.create({
     },
     container: {
         padding: 20,
-        paddingTop: 20,
+        paddingTop: 60,
         marginLeft: -20,
         marginRight: -20,
         backgroundColor: Colors.PRIMARY,
         borderBottomLeftRadius: 20,
-        borderBottomRightRadius: 20
-    },
+        borderBottomRightRadius: 20,
+        marginTop: -20
+        },
     profileContainer: {
         display: 'flex',
         flexDirection: 'row',

@@ -41,10 +41,9 @@ export default function CategoryListScreen() {
           <Text style={styles.categoryText}>All Categories</Text>
         </TouchableOpacity>
       </View>
-      <View style={styles.listContainer}>
-        {loading ? ( // Show activity indicator if loading
-          <ActivityIndicator size="large" color={Colors.PRIMARY}
-          style={{marginTop: 100}}/>
+      <View style={styles.content}>
+        {loading ? (
+          <ActivityIndicator size="large" color={Colors.PRIMARY} style={{ marginTop: 100 }} />
         ) : (
           <FlatList
             data={categoryList}
@@ -69,15 +68,13 @@ export default function CategoryListScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    padding: 20,
-    paddingTop: 48,
     backgroundColor: Colors.BACKGROUND,
   },
   headerContainer: {
     backgroundColor: Colors.PRIMARY,
-    marginHorizontal: -20,
-    padding: 5,
-    marginBottom: 5,
+    paddingTop: 58,
+    paddingHorizontal: 20,
+    paddingBottom: 10,
   },
   backButton: {
     flexDirection: 'row',
@@ -91,7 +88,8 @@ const styles = StyleSheet.create({
     color: Colors.WHITE,
     marginLeft: 10,
   },
-  listContainer: {
+  content: {
+    flex: 1,
     marginTop: 20,
     paddingHorizontal: 10,
     alignItems: 'center',
