@@ -1,9 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, ActivityIndicator, FlatList, StyleSheet } from 'react-native';
+import { View, Text, ActivityIndicator, FlatList, StyleSheet, TouchableOpacity, Dimensions } from 'react-native';
 import Colors from '../../Utils/Colors';
 import { useLocalSearchParams } from 'expo-router';
 import { doc, getDoc } from 'firebase/firestore';
 import { db } from '../../Configs/FirebaseConfig';
+
+const screenWidth = Dimensions.get('window').width;
 
 export default function Services({ business }) {
   const { businessid } = useLocalSearchParams();
@@ -67,6 +69,8 @@ export default function Services({ business }) {
   return (
     <View style={styles.container}>
       <FlatList
+        contentContainerStyle={styles.flatListContent}
+        showsHorizontalScrollIndicator = {false}
         data={categories}
         keyExtractor={(item, index) => index.toString()}
         renderItem={({ item }) => (
@@ -74,8 +78,13 @@ export default function Services({ business }) {
             <Text style={styles.categoryHeading}>{item.category}</Text>
             {item.services.map(service => (
               <View key={service.ServiceName} style={styles.serviceItem}>
-                <Text style={styles.serviceName}>{service.ServiceName}</Text>
-                <Text style={styles.price}>${service.Price}</Text>
+                <View style={styles.serviceInfo}>
+                  <Text style={styles.serviceName}>{service.ServiceName}</Text>
+                  <Text style={styles.price}>{service.Price} uzs</Text>
+                </View>
+                <TouchableOpacity style={styles.button}>
+                  <Text style={styles.buttonText}>Book</Text>
+                </TouchableOpacity>
               </View>
             ))}
           </View>
@@ -101,29 +110,54 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
+  flatListContent: {
+    flexGrow: 1,
+  },
   categoryContainer: {
     marginBottom: 20,
   },
   categoryHeading: {
     fontFamily: 'Verdana',
-    fontSize: 18,
+    fontSize: 16,
     fontWeight: 'bold',
     marginBottom: 5,
     color: Colors.PRIMARY,
   },
   serviceItem: {
-    padding: 15,
+    flexDirection: 'row', 
+    alignItems: 'center', 
+    justifyContent: 'space-between', 
+    paddingVertical: 10,
+    paddingHorizontal: 15,
     backgroundColor: Colors.LIGHT_GRAY,
+    borderRadius: 8,
+    marginBottom: 10,
+    gap: 15,
+    width: screenWidth - 40, // Ensure each item fits within screen width minus padding
+  },
+  serviceInfo: {
+    flex: 1,
   },
   serviceName: {
     fontFamily: 'Verdana',
     fontSize: 16,
+    marginBottom: 5,
   },
   price: {
     fontFamily: 'Verdana',
     fontSize: 14,
     color: Colors.GRAY,
-    marginTop: 5,
+  },
+  button: {
+    paddingVertical: 10,
+    paddingHorizontal: 20,
+    backgroundColor: Colors.PRIMARY,
+    borderRadius: 20,
+  },
+  buttonText: {
+    fontFamily: 'Verdana',
+    fontSize: 16,
+    color: Colors.WHITE,
+    fontWeight: 'bold',
   },
 });
-
