@@ -1,10 +1,129 @@
-import { View, Text } from 'react-native'
-import React from 'react'
+import React, { useEffect, useState } from 'react';
+import { View, Text, ActivityIndicator, FlatList, StyleSheet } from 'react-native';
+import Colors from '../../Utils/Colors';
+import { useLocalSearchParams } from 'expo-router';
+import { doc, getDoc } from 'firebase/firestore';
+import { db } from '../../Configs/FirebaseConfig';
 
-export default function Services({business}) {
+export default function Services({ business }) {
+  const { businessid } = useLocalSearchParams();
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    const getBusinessDetailById = async () => {
+      if (!businessid) return; 
+      setLoading(true);
+      console.log("Fetching business details for businessid:", businessid); 
+
+      const docRef = doc(db, 'BusinessList', businessid);
+      try {
+        const docSnap = await getDoc(docRef);
+        if (docSnap.exists()) {
+          console.log("Document data:", docSnap.data()); 
+        } else {
+          console.log("No such document");
+        }
+      } catch (error) {
+        console.error("Error fetching business details:", error); 
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    getBusinessDetailById();
+  }, [businessid]);
+
+  if (loading) {
+    return (
+      <View style={styles.loadingContainer}>
+        <ActivityIndicator size={'large'} color={Colors.PRIMARY} />
+      </View>
+    );
+  }
+
+  if (!business) {
+    return (
+      <View style={styles.errorContainer}>
+        <Text>No such business found</Text>
+      </View>
+    );
+  }
+
+  // Group services by Category
+  const servicesByCategory = business.Service.reduce((acc, service) => {
+    if (!acc[service.Category]) {
+      acc[service.Category] = [];
+    }
+    acc[service.Category].push(service);
+    return acc;
+  }, {});
+
+  // Convert to an array of objects [{ category: 'Category1', services: [{...}, {...}] }, ...]
+  const categories = Object.keys(servicesByCategory).map(category => ({
+    category,
+    services: servicesByCategory[category],
+  }));
+
   return (
-    <View>
-      <Text>Services</Text>
+    <View style={styles.container}>
+      <FlatList
+        data={categories}
+        keyExtractor={(item, index) => index.toString()}
+        renderItem={({ item }) => (
+          <View style={styles.categoryContainer}>
+            <Text style={styles.categoryHeading}>{item.category}</Text>
+            {item.services.map(service => (
+              <View key={service.ServiceName} style={styles.serviceItem}>
+                <Text style={styles.serviceName}>{service.ServiceName}</Text>
+                <Text style={styles.price}>${service.Price}</Text>
+              </View>
+            ))}
+          </View>
+        )}
+      />
     </View>
-  )
+  );
 }
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    padding: 20,
+    backgroundColor: Colors.WHITE,
+  },
+  loadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  errorContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  categoryContainer: {
+    marginBottom: 20,
+  },
+  categoryHeading: {
+    fontFamily: 'Verdana',
+    fontSize: 18,
+    fontWeight: 'bold',
+    marginBottom: 5,
+    color: Colors.PRIMARY,
+  },
+  serviceItem: {
+    padding: 15,
+    backgroundColor: Colors.LIGHT_GRAY,
+  },
+  serviceName: {
+    fontFamily: 'Verdana',
+    fontSize: 16,
+  },
+  price: {
+    fontFamily: 'Verdana',
+    fontSize: 14,
+    color: Colors.GRAY,
+    marginTop: 5,
+  },
+});
+

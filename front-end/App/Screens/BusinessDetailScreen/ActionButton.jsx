@@ -44,7 +44,9 @@ export default function ActionButton({ business }) {
                         onPress={() => onPressHandle(item)}
                         style={{
                             alignItems: 'center',
-                            marginBottom: 20,
+                            marginBottom: 10,
+                            marginLeft: 25,
+                            marginRight: 25
                         }}
                     >
                         <Image

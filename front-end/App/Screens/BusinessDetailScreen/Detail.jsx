@@ -18,7 +18,8 @@ export default function Detail({business}) {
         }}>About</Text>
         <Text style={{
             fontFamily: 'Verdana',
-            lineHeight: 25
+            lineHeight: 25,
+            marginTop: 5
         }}>{business?.about}</Text>
       </View>
       {/* Action Button */}
