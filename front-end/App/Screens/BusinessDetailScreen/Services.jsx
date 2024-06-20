@@ -10,6 +10,7 @@ const screenWidth = Dimensions.get('window').width;
 export default function Services({ business }) {
   const { businessid } = useLocalSearchParams();
   const [loading, setLoading] = useState(false);
+  const [expandedCategories, setExpandedCategories] = useState({});
 
   useEffect(() => {
     const getBusinessDetailById = async () => {
@@ -34,6 +35,25 @@ export default function Services({ business }) {
 
     getBusinessDetailById();
   }, [businessid]);
+
+  useEffect(() => {
+    if (business) {
+      const initialExpandedState = business.Service.reduce((acc, service) => {
+        if (!acc[service.Category]) {
+          acc[service.Category] = true; // Set to true to expand by default
+        }
+        return acc;
+      }, {});
+      setExpandedCategories(initialExpandedState);
+    }
+  }, [business]);
+
+  const handleToggleCategory = (category) => {
+    setExpandedCategories(prevState => ({
+      ...prevState,
+      [category]: !prevState[category]
+    }));
+  };
 
   if (loading) {
     return (
@@ -75,8 +95,10 @@ export default function Services({ business }) {
         keyExtractor={(item, index) => index.toString()}
         renderItem={({ item }) => (
           <View style={styles.categoryContainer}>
-            <Text style={styles.categoryHeading}>{item.category}</Text>
-            {item.services.map(service => (
+            <TouchableOpacity onPress={() => handleToggleCategory(item.category)}>
+              <Text style={styles.categoryHeading}>{item.category}</Text>
+            </TouchableOpacity>
+            {expandedCategories[item.category] && item.services.map(service => (
               <View key={service.ServiceName} style={styles.serviceItem}>
                 <View style={styles.serviceInfo}>
                   <Text style={styles.serviceName}>{service.ServiceName}</Text>
@@ -124,16 +146,15 @@ const styles = StyleSheet.create({
     color: Colors.PRIMARY,
   },
   serviceItem: {
-    flexDirection: 'row', 
-    alignItems: 'center', 
-    justifyContent: 'space-between', 
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
     paddingVertical: 10,
     paddingHorizontal: 15,
-    backgroundColor: Colors.LIGHT_GRAY,
     borderRadius: 8,
     marginBottom: 10,
     gap: 15,
-    width: screenWidth - 40, // Ensure each item fits within screen width minus padding
+    width: screenWidth - 40,
   },
   serviceInfo: {
     flex: 1,
