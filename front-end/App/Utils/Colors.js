@@ -7,6 +7,7 @@ export default{
     ICONBG: '#C1B2C6',
     ICON: '#e5dfe7',
     GRAY: '#888888',
-    BACKGROUND: '#F2F2F2'
+    BACKGROUND: '#F2F2F2',
+    TERITATY: '#DABFFD'
 
 }

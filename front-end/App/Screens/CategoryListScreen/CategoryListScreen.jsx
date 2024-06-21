@@ -6,6 +6,7 @@ import Colors from '../../Utils/Colors';
 import CategoryItem from './../HomeScreen/CategoryItem';
 import { collection, getDocs, query, orderBy } from 'firebase/firestore';
 import { db } from '../../Configs/FirebaseConfig';
+import PageHeading from '../../Components/PageHeading';
 
 export default function CategoryListScreen() {
   const navigation = useNavigation();
@@ -33,13 +34,7 @@ export default function CategoryListScreen() {
   return (
     <View style={styles.container}>
       <View style={styles.headerContainer}>
-        <TouchableOpacity
-          style={styles.backButton}
-          onPress={() => navigation.goBack()}
-        >
-          <Ionicons name="arrow-back-outline" size={30} color="white" />
-          <Text style={styles.categoryText}>All Categories</Text>
-        </TouchableOpacity>
+        <PageHeading title={'All Categories'}/>
       </View>
       <View style={styles.content}>
         {loading ? (

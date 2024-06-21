@@ -6,6 +6,7 @@ import Colors from '../../Utils/Colors';
 import BusinessListCard from './BusinessListCard'; 
 import { collection, getDocs, query, where } from 'firebase/firestore'; 
 import { db } from '../../Configs/FirebaseConfig'; 
+import PageHeading from '../../Components/PageHeading';
 
 export default function BusinessListByCategoryScreen() {
   const { params: { category } } = useRoute();
@@ -46,13 +47,7 @@ export default function BusinessListByCategoryScreen() {
   return (
     <View style={styles.container}>
       <View style={styles.headerContainer}>
-        <TouchableOpacity 
-          style={styles.backButton}
-          onPress={() => navigation.goBack()}
-        >
-          <Ionicons name="arrow-back-outline" size={30} color="white" />
-          <Text style={styles.categoryText}>{category}</Text>
-        </TouchableOpacity>
+        <PageHeading title={category} />
         <TouchableOpacity onPress={reloadBusinessList}>
           {loading ? (
             <ActivityIndicator size="small" color={Colors.WHITE} />

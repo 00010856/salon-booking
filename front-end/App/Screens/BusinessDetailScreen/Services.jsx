@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, ActivityIndicator, FlatList, StyleSheet, TouchableOpacity, Dimensions } from 'react-native';
+import { View, Text, ActivityIndicator, FlatList, StyleSheet, TouchableOpacity, Dimensions, Modal } from 'react-native';
 import Colors from '../../Utils/Colors';
 import { useLocalSearchParams } from 'expo-router';
 import { doc, getDoc } from 'firebase/firestore';
 import { db } from '../../Configs/FirebaseConfig';
+import BookingModal from './BookingModal';
 
 const screenWidth = Dimensions.get('window').width;
 
@@ -11,6 +12,7 @@ export default function Services({ business }) {
   const { businessid } = useLocalSearchParams();
   const [loading, setLoading] = useState(false);
   const [expandedCategories, setExpandedCategories] = useState({});
+  const [showModal, setShowModal] = useState(false);
 
   useEffect(() => {
     const getBusinessDetailById = async () => {
@@ -104,7 +106,8 @@ export default function Services({ business }) {
                   <Text style={styles.serviceName}>{service.ServiceName}</Text>
                   <Text style={styles.price}>{service.Price} uzs</Text>
                 </View>
-                <TouchableOpacity style={styles.button}>
+                <TouchableOpacity style={styles.button}
+                onPress={()=> setShowModal(true)}>
                   <Text style={styles.buttonText}>Book</Text>
                 </TouchableOpacity>
               </View>
@@ -112,6 +115,13 @@ export default function Services({ business }) {
           </View>
         )}
       />
+      {/* Booking Screen Modal */}
+      <Modal
+      animationType='slide'
+      visible={showModal}
+      >
+        <BookingModal hideModal={()=>setShowModal(false)}/>
+      </Modal>
     </View>
   );
 }
