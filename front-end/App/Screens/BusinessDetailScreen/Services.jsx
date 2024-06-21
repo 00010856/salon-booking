@@ -1,43 +1,16 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, ActivityIndicator, FlatList, StyleSheet, TouchableOpacity, Dimensions, Modal } from 'react-native';
 import Colors from '../../Utils/Colors';
-import { useLocalSearchParams } from 'expo-router';
-import { doc, getDoc } from 'firebase/firestore';
 import { db } from '../../Configs/FirebaseConfig';
 import BookingModal from './BookingModal';
 
 const screenWidth = Dimensions.get('window').width;
 
-export default function Services({ business }) {
-  const { businessid } = useLocalSearchParams();
+export default function Services({ business, businessid }) {
   const [loading, setLoading] = useState(false);
   const [expandedCategories, setExpandedCategories] = useState({});
   const [showModal, setShowModal] = useState(false);
   const [selectedService, setSelectedService] = useState(null);
-
-  useEffect(() => {
-    const getBusinessDetailById = async () => {
-      if (!businessid) return; 
-      setLoading(true);
-      console.log("Fetching business details for businessid:", businessid); 
-
-      const docRef = doc(db, 'BusinessList', businessid);
-      try {
-        const docSnap = await getDoc(docRef);
-        if (docSnap.exists()) {
-          console.log("Document data:", docSnap.data()); 
-        } else {
-          console.log("No such document");
-        }
-      } catch (error) {
-        console.error("Error fetching business details:", error); 
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    getBusinessDetailById();
-  }, [businessid]);
 
   useEffect(() => {
     if (business) {
@@ -59,7 +32,9 @@ export default function Services({ business }) {
   };
 
   const handleOpenModal = (service) => {
-    setSelectedService(service);
+    console.log("Service:", service); // Add this line to debug service details
+    console.log("Business ID:", businessid); // Add this line to debug businessid
+    setSelectedService({ ...service, businessid }); // Include businessid in the service object
     setShowModal(true);
   };
 
@@ -122,7 +97,7 @@ export default function Services({ business }) {
       />
       {/* Booking Screen Modal */}
       <Modal animationType='slide' visible={showModal} onRequestClose={() => setShowModal(false)}>
-        <BookingModal hideModal={() => setShowModal(false)} service={selectedService} />
+        <BookingModal hideModal={() => setShowModal(false)} service={selectedService} businessid={businessid} />
       </Modal>
     </View>
   );
@@ -190,8 +165,7 @@ const styles = StyleSheet.create({
   },
   buttonText: {
     fontFamily: 'Verdana',
-    fontSize: 16,
+    fontSize: 14,
     color: Colors.WHITE,
-    fontWeight: 'bold',
   },
 });

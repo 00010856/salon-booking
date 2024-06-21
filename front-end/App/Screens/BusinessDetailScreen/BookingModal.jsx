@@ -1,123 +1,180 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, FlatList, TextInput, ScrollView, KeyboardAvoidingView, Platform } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, FlatList, TextInput, ScrollView, KeyboardAvoidingView } from 'react-native';
 import Colors from '../../Utils/Colors';
 import { Ionicons } from '@expo/vector-icons';
 import CalendarPicker from "react-native-calendar-picker";
 import Heading from '../../Components/Heading';
+import { addDoc, collection, doc } from 'firebase/firestore';
+import { db } from '../../Configs/FirebaseConfig';
+import { client } from '../../Utils/KindConfig';
+import { Alert, Platform, ToastAndroid } from 'react-native';
 
 export default function BookingModal({ hideModal, service }) {
-
     const [timeList, setTimeList] = useState([]);
     const [selectedTime, setSelectedTime] = useState();
     const [selectedDate, setSelectedDate] = useState();
     const [note, setNote] = useState('');
+    const [userDetail, setUserDetail] = useState(null); 
 
     useEffect(() => {
         getTime();
     }, []);
 
+    useEffect(() => {
+        getUserDetails();
+    }, []);
+
+    const getUserDetails = async () => {
+        try {
+            const user = await client.getUserDetails();
+            setUserDetail(user);
+        } catch (error) {
+            console.error('Error fetching user details:', error);
+        }
+    };
+
     const getTime = () => {
         const timeList = [];
-        for(let i = 9; i <= 12; i++) {
+        for (let i = 9; i <= 12; i++) {
             timeList.push({
-                time: i + ':00 AM'
+                time: `${i}:00 AM`
             });
             timeList.push({
-                time: i + ':30 AM'
+                time: `${i}:30 AM`
             });
         }
-        for(let i = 1; i <= 8; i++) {
+        for (let i = 1; i <= 8; i++) {
             timeList.push({
-                time: i + ':00 PM'
+                time: `${i}:00 PM`
             });
             timeList.push({
-                time: i + ':30 PM'
+                time: `${i}:30 PM`
             });
         }
         setTimeList(timeList);
     };
 
-    const handleBookAppointment = () => {
-        console.log('Selected Date:', selectedDate);
-        console.log('Selected Time:', selectedTime);
-        console.log('Note:', note);
-        console.log('Service:', service);
+    const handleBookAppointment = async () => {
+        if (!selectedDate || !selectedTime || !service || !service.businessid || !userDetail) {
+            const message = "All fields are required.";
+            if (Platform.OS === 'android') {
+                ToastAndroid.show(message, ToastAndroid.SHORT);
+            } else {
+                Alert.alert('Message', message);
+            }
+            console.error("Invalid service data:", service);
+            return;
+        }
+    
+        try {
+            // Construct references
+            const businessRef = doc(db, 'BusinessList', service.businessid);
+    
+            // Add booking to Firestore
+            const bookingRef = await addDoc(collection(db, 'Booking'), {
+                userName: userDetail?.given_name,
+                userEmail: userDetail?.email,
+                date: selectedDate.toString(),
+                time: selectedTime,
+                note: note,
+                businessList: businessRef,
+                service: {
+                    Category: service.Category,
+                    Price: service.Price,
+                    ServiceName: service.ServiceName,
+                },
+                bookingStatus: 'Booked',
+            });
+    
+            console.log("Booking added with ID: ", bookingRef.id);
+    
+            if (Platform.OS === 'android') {
+                ToastAndroid.show("Booking added successfully", ToastAndroid.SHORT);
+            } else {
+                Alert.alert('Success', "Booking added successfully");
+            }
+    
+            // Close the modal after successful booking
+            hideModal();
+    
+        } catch (error) {
+            console.error("Error adding booking: ", error);
+    
+            if (Platform.OS === 'android') {
+                ToastAndroid.show("Error adding booking. Please try again.", ToastAndroid.SHORT);
+            } else {
+                Alert.alert('Error', "Error adding booking. Please try again.");
+            }
+        }
     };
 
     return (
-        <KeyboardAvoidingView
-            style={{ flex: 1 }}
-            behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-            enabled
-        >
-            <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
-                <View style={styles.container}>
-                    <View style={styles.headerContainer}>
-                        <TouchableOpacity 
-                            style={styles.backButton}
-                            onPress={() => hideModal()}
-                        >
-                            <Ionicons name="arrow-back-outline" size={30} color="white" />
-                            <Text style={styles.text}>Booking</Text>
-                        </TouchableOpacity>
-                    </View>
-                    {/* Calendar Section */}
-                    <Heading text={'  Select Date'} />
-                    <View style={styles.calendarContainer}>
-                        <CalendarPicker 
-                            onDateChange={setSelectedDate}
-                            width={340}
-                            minDate={Date.now()}
-                            todayBackgroundColor={Colors.SECONDARY}
-                            todayTextStyle={{ color: Colors.WHITE }}
-                            selectedDayColor={Colors.PRIMARY}
-                            selectedDayTextColor={Colors.WHITE}
-                        />
-                    </View>
-                    {/* Time Select Section */}
-                    <View style={styles.timeSelectContainer}>
-                        <Heading text={'Select Time'} />
-                        <FlatList
-                            data={timeList}
-                            horizontal={true}
-                            showsHorizontalScrollIndicator={false}
-                            contentContainerStyle={{ marginLeft: 15 }}
-                            keyExtractor={(item, index) => index.toString()}
-                            renderItem={({ item }) => (
-                                <TouchableOpacity 
-                                    style={[styles.timeButton, selectedTime === item.time && styles.selectedTime]}
-                                    onPress={() => setSelectedTime(item.time)}
-                                >
-                                    <Text style={[styles.timeButtonText, selectedTime === item.time ? styles.selectedText : styles.unSelectedText]}>
-                                        {item.time}
-                                    </Text>
-                                </TouchableOpacity>
-                            )}
-                        />
-                    </View>
-                    {/* Note Section */}
-                    <View style={styles.noteContainer}>
-                        <Heading text={'Write Note'}/>
-                        <TextInput 
-                            placeholder='Note' 
-                            style={styles.noteText}
-                            numberOfLines={4}
-                            multiline={true}
-                            value={note}
-                            onChangeText={(text) => setNote(text)}
-                        />
-                    </View>
-                    {/* Book Button */}
-                    <TouchableOpacity 
-                        style={styles.bookButton}
-                        onPress={handleBookAppointment}
+        <ScrollView>
+            <KeyboardAvoidingView style={styles.container}>
+                <View style={styles.headerContainer}>
+                    <TouchableOpacity
+                        style={styles.backButton}
+                        onPress={() => hideModal()}
                     >
-                        <Text style={{ color: Colors.WHITE, 
-                            fontSize: 16, fontWeight: 'bold' }}>Book</Text>
+                        <Ionicons name="arrow-back-outline" size={30} color="white" />
+                        <Text style={styles.text}>Booking</Text>
                     </TouchableOpacity>
                 </View>
-            </ScrollView>
-        </KeyboardAvoidingView>
+                {/* Calendar Section */}
+                <Heading text={'  Select Date'} />
+                <View style={styles.calendarContainer}>
+                    <CalendarPicker
+                        onDateChange={setSelectedDate}
+                        width={340}
+                        minDate={Date.now()}
+                        todayBackgroundColor={Colors.SECONDARY}
+                        todayTextStyle={{ color: Colors.WHITE }}
+                        selectedDayColor={Colors.PRIMARY}
+                        selectedDayTextColor={Colors.WHITE}
+                    />
+                </View>
+                {/* Time Select Section */}
+                <View style={styles.timeSelectContainer}>
+                    <Heading text={'Select Time'} />
+                    <FlatList
+                        data={timeList}
+                        horizontal={true}
+                        showsHorizontalScrollIndicator={false}
+                        contentContainerStyle={{ marginLeft: 15 }}
+                        keyExtractor={(item, index) => index.toString()}
+                        renderItem={({ item }) => (
+                            <TouchableOpacity
+                                style={[styles.timeButton, selectedTime === item.time && styles.selectedTime]}
+                                onPress={() => setSelectedTime(item.time)}
+                            >
+                                <Text style={[styles.timeButtonText, selectedTime === item.time ? styles.selectedText : styles.unSelectedText]}>
+                                    {item.time}
+                                </Text>
+                            </TouchableOpacity>
+                        )}
+                    />
+                </View>
+                {/* Note Section */}
+                <View style={styles.noteContainer}>
+                    <Heading text={'Write Note'} />
+                    <TextInput
+                        placeholder='Note'
+                        style={styles.noteText}
+                        numberOfLines={4}
+                        multiline={true}
+                        value={note}
+                        onChangeText={(text) => setNote(text)}
+                    />
+                </View>
+                {/* Book Button */}
+                <TouchableOpacity
+                    style={styles.bookButton}
+                    onPress={handleBookAppointment}
+                >
+                    <Text style={{ color: Colors.WHITE, fontSize: 16, fontWeight: 'bold' }}>Book</Text>
+                </TouchableOpacity>
+            </KeyboardAvoidingView>
+        </ScrollView>
     );
 }
 

@@ -26,8 +26,7 @@ export default function BusinessDetailScreen() {
       try {
         const docSnap = await getDoc(docRef);
         if (docSnap.exists()) {
-          console.log("Document data:", docSnap.data()); // Log document data if it exists
-          setBusiness(docSnap.data());
+          setBusiness({ id: businessid, ...docSnap.data() }); // Ensure businessid is included
         } else {
           console.log("No such document");
         }
@@ -71,8 +70,12 @@ export default function BusinessDetailScreen() {
           indicatorStyle: { backgroundColor: Colors.PRIMARY },
         }}
       >
-        <Tab.Screen name="Services" component={() => <Services business={business} />} />
-        <Tab.Screen name="Details" component={() => <Detail business={business} />} />
+        <Tab.Screen name="Services">
+          {() => <Services business={business} businessid={businessid} />}
+        </Tab.Screen>
+        <Tab.Screen name="Details">
+          {() => <Detail business={business} />}
+        </Tab.Screen>
       </Tab.Navigator>
     </View>
   );
