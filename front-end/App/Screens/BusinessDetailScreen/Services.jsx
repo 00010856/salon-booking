@@ -13,6 +13,7 @@ export default function Services({ business }) {
   const [loading, setLoading] = useState(false);
   const [expandedCategories, setExpandedCategories] = useState({});
   const [showModal, setShowModal] = useState(false);
+  const [selectedService, setSelectedService] = useState(null);
 
   useEffect(() => {
     const getBusinessDetailById = async () => {
@@ -57,6 +58,11 @@ export default function Services({ business }) {
     }));
   };
 
+  const handleOpenModal = (service) => {
+    setSelectedService(service);
+    setShowModal(true);
+  };
+
   if (loading) {
     return (
       <View style={styles.loadingContainer}>
@@ -92,7 +98,7 @@ export default function Services({ business }) {
     <View style={styles.container}>
       <FlatList
         contentContainerStyle={styles.flatListContent}
-        showsHorizontalScrollIndicator = {false}
+        showsHorizontalScrollIndicator={false}
         data={categories}
         keyExtractor={(item, index) => index.toString()}
         renderItem={({ item }) => (
@@ -106,8 +112,7 @@ export default function Services({ business }) {
                   <Text style={styles.serviceName}>{service.ServiceName}</Text>
                   <Text style={styles.price}>{service.Price} uzs</Text>
                 </View>
-                <TouchableOpacity style={styles.button}
-                onPress={()=> setShowModal(true)}>
+                <TouchableOpacity style={styles.button} onPress={() => handleOpenModal(service)}>
                   <Text style={styles.buttonText}>Book</Text>
                 </TouchableOpacity>
               </View>
@@ -116,11 +121,8 @@ export default function Services({ business }) {
         )}
       />
       {/* Booking Screen Modal */}
-      <Modal
-      animationType='slide'
-      visible={showModal}
-      >
-        <BookingModal hideModal={()=>setShowModal(false)}/>
+      <Modal animationType='slide' visible={showModal} onRequestClose={() => setShowModal(false)}>
+        <BookingModal hideModal={() => setShowModal(false)} service={selectedService} />
       </Modal>
     </View>
   );
@@ -161,6 +163,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingVertical: 10,
     paddingHorizontal: 15,
+    backgroundColor: Colors.LIGHT_GRAY,
     borderRadius: 8,
     marginBottom: 10,
     gap: 15,

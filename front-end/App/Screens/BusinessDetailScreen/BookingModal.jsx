@@ -1,11 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, FlatList, TextInput, ScrollView, KeyboardAvoidingView } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, FlatList, TextInput, ScrollView, KeyboardAvoidingView, Platform } from 'react-native';
 import Colors from '../../Utils/Colors';
 import { Ionicons } from '@expo/vector-icons';
 import CalendarPicker from "react-native-calendar-picker";
 import Heading from '../../Components/Heading';
 
-export default function BookingModal({ hideModal }) {
+export default function BookingModal({ hideModal, service }) {
 
     const [timeList, setTimeList] = useState([]);
     const [selectedTime, setSelectedTime] = useState();
@@ -41,76 +41,83 @@ export default function BookingModal({ hideModal }) {
         console.log('Selected Date:', selectedDate);
         console.log('Selected Time:', selectedTime);
         console.log('Note:', note);
+        console.log('Service:', service);
     };
 
     return (
-        <ScrollView>
-        <KeyboardAvoidingView style={styles.container}>
-            <View style={styles.headerContainer}>
-                <TouchableOpacity 
-                    style={styles.backButton}
-                    onPress={() => hideModal()}
-                >
-                    <Ionicons name="arrow-back-outline" size={30} color="white" />
-                    <Text style={styles.text}>Booking</Text>
-                </TouchableOpacity>
-            </View>
-            {/* Calendar Section */}
-            <Heading text={'  Select Date'} />
-            <View style={styles.calendarContainer}>
-                <CalendarPicker 
-                    onDateChange={setSelectedDate}
-                    width={340}
-                    minDate={Date.now()}
-                    todayBackgroundColor={Colors.SECONDARY}
-                    todayTextStyle={{ color: Colors.WHITE }}
-                    selectedDayColor={Colors.PRIMARY}
-                    selectedDayTextColor={Colors.WHITE}
-                />
-            </View>
-            {/* Time Select Section */}
-            <View style={styles.timeSelectContainer}>
-                <Heading text={'Select Time'} />
-                <FlatList
-                    data={timeList}
-                    horizontal={true}
-                    showsHorizontalScrollIndicator={false}
-                    contentContainerStyle={{ marginLeft: 15 }}
-                    keyExtractor={(item, index) => index.toString()}
-                    renderItem={({ item }) => (
+        <KeyboardAvoidingView
+            style={{ flex: 1 }}
+            behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+            enabled
+        >
+            <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
+                <View style={styles.container}>
+                    <View style={styles.headerContainer}>
                         <TouchableOpacity 
-                            style={[styles.timeButton, selectedTime === item.time && styles.selectedTime]}
-                            onPress={() => setSelectedTime(item.time)}
+                            style={styles.backButton}
+                            onPress={() => hideModal()}
                         >
-                            <Text style={[styles.timeButtonText, selectedTime === item.time ? styles.selectedText : styles.unSelectedText]}>
-                                {item.time}
-                            </Text>
+                            <Ionicons name="arrow-back-outline" size={30} color="white" />
+                            <Text style={styles.text}>Booking</Text>
                         </TouchableOpacity>
-                    )}
-                />
-            </View>
-            {/* Note Section */}
-            <View style={styles.noteContainer}>
-                <Heading text={'Write Note'}/>
-                <TextInput 
-                    placeholder='Note' 
-                    style={styles.noteText}
-                    numberOfLines={4}
-                    multiline={true}
-                    value={note}
-                    onChangeText={(text) => setNote(text)}
-                />
-            </View>
-            {/* Book Button */}
-            <TouchableOpacity 
-                style={styles.bookButton}
-                onPress={handleBookAppointment}
-            >
-                <Text style={{ color: Colors.WHITE, 
-                    fontSize: 16, color: Colors.WHITE, fontWeight: 'bold', }}>Book</Text>
-            </TouchableOpacity>
+                    </View>
+                    {/* Calendar Section */}
+                    <Heading text={'  Select Date'} />
+                    <View style={styles.calendarContainer}>
+                        <CalendarPicker 
+                            onDateChange={setSelectedDate}
+                            width={340}
+                            minDate={Date.now()}
+                            todayBackgroundColor={Colors.SECONDARY}
+                            todayTextStyle={{ color: Colors.WHITE }}
+                            selectedDayColor={Colors.PRIMARY}
+                            selectedDayTextColor={Colors.WHITE}
+                        />
+                    </View>
+                    {/* Time Select Section */}
+                    <View style={styles.timeSelectContainer}>
+                        <Heading text={'Select Time'} />
+                        <FlatList
+                            data={timeList}
+                            horizontal={true}
+                            showsHorizontalScrollIndicator={false}
+                            contentContainerStyle={{ marginLeft: 15 }}
+                            keyExtractor={(item, index) => index.toString()}
+                            renderItem={({ item }) => (
+                                <TouchableOpacity 
+                                    style={[styles.timeButton, selectedTime === item.time && styles.selectedTime]}
+                                    onPress={() => setSelectedTime(item.time)}
+                                >
+                                    <Text style={[styles.timeButtonText, selectedTime === item.time ? styles.selectedText : styles.unSelectedText]}>
+                                        {item.time}
+                                    </Text>
+                                </TouchableOpacity>
+                            )}
+                        />
+                    </View>
+                    {/* Note Section */}
+                    <View style={styles.noteContainer}>
+                        <Heading text={'Write Note'}/>
+                        <TextInput 
+                            placeholder='Note' 
+                            style={styles.noteText}
+                            numberOfLines={4}
+                            multiline={true}
+                            value={note}
+                            onChangeText={(text) => setNote(text)}
+                        />
+                    </View>
+                    {/* Book Button */}
+                    <TouchableOpacity 
+                        style={styles.bookButton}
+                        onPress={handleBookAppointment}
+                    >
+                        <Text style={{ color: Colors.WHITE, 
+                            fontSize: 16, fontWeight: 'bold' }}>Book</Text>
+                    </TouchableOpacity>
+                </View>
+            </ScrollView>
         </KeyboardAvoidingView>
-        </ScrollView>
     );
 }
 
