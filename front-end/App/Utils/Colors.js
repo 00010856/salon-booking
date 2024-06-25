@@ -8,6 +8,10 @@ export default{
     ICON: '#e5dfe7',
     GRAY: '#888888',
     BACKGROUND: '#F2F2F2',
-    TERITATY: '#DABFFD'
+    TERITATY: '#DABFFD',
+    LIGHTGREEN: '#65BAA9',
+    GREEN: '#4D8076',
+    LIGHTRED: '#FF3C2E',
+    RED: '#E30000'
 
 }

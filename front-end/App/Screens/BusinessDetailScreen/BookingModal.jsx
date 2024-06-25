@@ -54,59 +54,83 @@ export default function BookingModal({ hideModal, service }) {
         setTimeList(timeList);
     };
 
-    const handleBookAppointment = async () => {
-        if (!selectedDate || !selectedTime || !service || !service.businessid || !userDetail) {
-            const message = "All fields are required.";
-            if (Platform.OS === 'android') {
-                ToastAndroid.show(message, ToastAndroid.SHORT);
-            } else {
-                Alert.alert('Message', message);
-            }
-            console.error("Invalid service data:", service);
-            return;
-        }
-    
-        try {
-            // Construct references
-            const businessRef = doc(db, 'BusinessList', service.businessid);
-    
-            // Add booking to Firestore
-            const bookingRef = await addDoc(collection(db, 'Booking'), {
-                userName: userDetail?.given_name,
-                userEmail: userDetail?.email,
-                date: selectedDate.toString(),
-                time: selectedTime,
-                note: note,
-                businessList: businessRef,
-                service: {
-                    Category: service.Category,
-                    Price: service.Price,
-                    ServiceName: service.ServiceName,
-                },
-                bookingStatus: 'Booked',
-            });
-    
-            console.log("Booking added with ID: ", bookingRef.id);
-    
-            if (Platform.OS === 'android') {
-                ToastAndroid.show("Booking added successfully", ToastAndroid.SHORT);
-            } else {
-                Alert.alert('Success', "Booking added successfully");
-            }
-    
-            // Close the modal after successful booking
-            hideModal();
-    
-        } catch (error) {
-            console.error("Error adding booking: ", error);
-    
-            if (Platform.OS === 'android') {
-                ToastAndroid.show("Error adding booking. Please try again.", ToastAndroid.SHORT);
-            } else {
-                Alert.alert('Error', "Error adding booking. Please try again.");
-            }
-        }
+    const formatDate = (date) => {
+        const options = { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' };
+        return date.toLocaleDateString('en-GB', options);
     };
+
+    const handleBookAppointment = async () => {
+    if (!selectedDate || !selectedTime || !service || !service.businessid || !userDetail) {
+        const message = "Please select date and time!";
+        if (Platform.OS === 'android') {
+            ToastAndroid.show(message, ToastAndroid.SHORT);
+        } else {
+            Alert.alert('Message', message);
+        }
+        console.error("Invalid service data:", service);
+        return;
+    }
+
+    try {
+        // Construct references
+        const businessRef = doc(db, 'BusinessList', service.businessid);
+
+        // Convert selected date and time to JavaScript Date object
+        const [day, month, year] = selectedDate.toLocaleDateString('en-GB').split('/');
+        const [hours, minutes] = selectedTime.split(':');
+        const bookingDateTime = new Date(year, month - 1, day, hours, minutes);
+        const currentDateTime = new Date();
+
+        // Determine booking status
+        let bookingStatus = 'Booked';
+        if (
+            currentDateTime > bookingDateTime ||
+            (currentDateTime.toDateString() === bookingDateTime.toDateString() &&
+                currentDateTime.getHours() > bookingDateTime.getHours()) ||
+            (currentDateTime.getHours() === bookingDateTime.getHours() &&
+                currentDateTime.getMinutes() > bookingDateTime.getMinutes())
+        ) {
+            bookingStatus = 'Completed';
+        }
+
+        // Add booking to Firestore
+        const bookingRef = await addDoc(collection(db, 'Booking'), {
+            userName: userDetail?.given_name,
+            userEmail: userDetail?.email,
+            date: formatDate(selectedDate),
+            time: selectedTime,
+            note: note,
+            businessList: businessRef,
+            service: {
+                Category: service.Category,
+                Price: service.Price,
+                ServiceName: service.ServiceName,
+            },
+            bookingStatus: bookingStatus,
+        });
+
+        console.log("Booking added with ID: ", bookingRef.id);
+
+        if (Platform.OS === 'android') {
+            ToastAndroid.show("Booking added successfully!", ToastAndroid.SHORT);
+        } else {
+            Alert.alert('Success', "Booking added successfully!");
+        }
+
+        // Close the modal after successful booking
+        hideModal();
+
+    } catch (error) {
+        console.error("Error adding booking: ", error);
+
+        if (Platform.OS === 'android') {
+            ToastAndroid.show("Error adding booking. Please try again.", ToastAndroid.SHORT);
+        } else {
+            Alert.alert('Error', "Error adding booking. Please try again.");
+        }
+    }
+};
+
 
     return (
         <ScrollView>
