@@ -133,7 +133,7 @@ const renderBookingItem = ({ item }) => {
           <Text style={styles.businessName}>{item.businessName}</Text>
           <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 5 }}>
             <Feather name="calendar" size={20} color={Colors.PRIMARY} />
-            <Text style={styles.bookingText}>{item.date} at {item.time}</Text>
+            <Text style={styles.bookingText}>{item.date}  at {item.time}</Text>
           </View>
           <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 5 }}>
             <Feather name="bookmark" size={20} color={Colors.PRIMARY} />
@@ -150,6 +150,10 @@ const renderBookingItem = ({ item }) => {
                 backgroundColor: statusBackgroundColor,
                 color: statusColor,
                 borderRadius: 5,
+                borderRadius: 5,
+                overflow: 'hidden', 
+                paddingHorizontal: 5,
+                marginTop: 5
               },
             ]}
           >
