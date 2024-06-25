@@ -9,7 +9,7 @@ export default{
     GRAY: '#888888',
     BACKGROUND: '#F2F2F2',
     TERITATY: '#DABFFD',
-    LIGHTGREEN: '#65BAA9',
+    LIGHTGREEN: '#84c7ba',
     GREEN: '#4D8076',
     LIGHTRED: '#FF3C2E',
     RED: '#E30000'

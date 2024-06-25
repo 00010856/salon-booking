@@ -85,37 +85,40 @@ export default function UserBookings() {
 
   const determineBookingStatus = (bookingDate, bookingTime) => {
     try {
-      // Parse booking date and time into a JavaScript Date object
-      const [day, month, year] = bookingDate.split('/');
-      const [hours, minutes] = bookingTime.split(':');
-      const bookingDateTime = new Date(year, month - 1, day, hours, minutes);
-      
-      // Get current date and time
-      const currentDateTime = new Date();
-      
-      // Compare bookingDateTime with currentDateTime
-      if (currentDateTime > bookingDateTime) {
-        return 'Completed';
-      } else {
-        return 'Booked';
-      }
-    } catch (error) {
-      console.error('Error parsing date or time:', error);
-      return 'Unknown'; // Handle parsing errors gracefully
-    }
-  };
-  
+        // Convert booking date and time into a JavaScript Date object
+        const bookingDateTime = new Date(bookingDate);
+        const [hours, minutes] = bookingTime.split(':');
+        bookingDateTime.setHours(parseInt(hours));
+        bookingDateTime.setMinutes(parseInt(minutes));
 
-  const renderBookingItem = ({ item }) => {
-    const bookingStatus = determineBookingStatus(item.date, item.time);
-  
-    let statusBackgroundColor = Colors.SECONDARY;
-    let statusColor = Colors.PRIMARY;
-  
-    if (bookingStatus === 'Completed') {
+        // Get current date and time
+        const currentDateTime = new Date();
+
+        // Determine booking status
+        let bookingStatus = 'Booked';
+        if (currentDateTime > bookingDateTime) {
+            bookingStatus = 'Completed';
+        }
+
+        return bookingStatus;
+    } catch (error) {
+        console.error('Error parsing date or time:', error);
+        return 'Unknown'; // Handle parsing errors gracefully
+    }
+};
+
+
+const renderBookingItem = ({ item }) => {
+  const bookingStatus = determineBookingStatus(item.date, item.time);
+
+  // Determine status colors based on bookingStatus
+  let statusBackgroundColor = Colors.SECONDARY;
+  let statusColor = Colors.PRIMARY;
+
+  if (bookingStatus === 'Completed') {
       statusBackgroundColor = Colors.LIGHTGREEN;
       statusColor = Colors.GREEN;
-    }
+  }
   
     return (
       <View style={styles.bookingCard}>
@@ -146,6 +149,7 @@ export default function UserBookings() {
               {
                 backgroundColor: statusBackgroundColor,
                 color: statusColor,
+                borderRadius: 5,
               },
             ]}
           >
@@ -256,7 +260,6 @@ const styles = StyleSheet.create({
   },
   bookingStatus: {
     padding: 5,
-    borderRadius: 5,
     alignSelf: 'flex-start',
     fontFamily: 'Verdana',
     fontSize: 16,

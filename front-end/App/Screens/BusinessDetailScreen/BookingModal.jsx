@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, FlatList, TextInput, ScrollView, KeyboardAvoidingView } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, FlatList, TextInput, ScrollView, KeyboardAvoidingView, Platform, Alert, ToastAndroid } from 'react-native';
 import Colors from '../../Utils/Colors';
 import { Ionicons } from '@expo/vector-icons';
 import CalendarPicker from "react-native-calendar-picker";
@@ -7,20 +7,16 @@ import Heading from '../../Components/Heading';
 import { addDoc, collection, doc } from 'firebase/firestore';
 import { db } from '../../Configs/FirebaseConfig';
 import { client } from '../../Utils/KindConfig';
-import { Alert, Platform, ToastAndroid } from 'react-native';
 
 export default function BookingModal({ hideModal, service }) {
     const [timeList, setTimeList] = useState([]);
-    const [selectedTime, setSelectedTime] = useState();
-    const [selectedDate, setSelectedDate] = useState();
+    const [selectedTime, setSelectedTime] = useState(null);
+    const [selectedDate, setSelectedDate] = useState(null);
     const [note, setNote] = useState('');
-    const [userDetail, setUserDetail] = useState(null); 
+    const [userDetail, setUserDetail] = useState(null);
 
     useEffect(() => {
         getTime();
-    }, []);
-
-    useEffect(() => {
         getUserDetails();
     }, []);
 
@@ -36,20 +32,12 @@ export default function BookingModal({ hideModal, service }) {
     const getTime = () => {
         const timeList = [];
         for (let i = 9; i <= 12; i++) {
-            timeList.push({
-                time: `${i}:00 AM`
-            });
-            timeList.push({
-                time: `${i}:30 AM`
-            });
+            timeList.push({ time: `${i}:00 AM` });
+            timeList.push({ time: `${i}:30 AM` });
         }
         for (let i = 1; i <= 8; i++) {
-            timeList.push({
-                time: `${i}:00 PM`
-            });
-            timeList.push({
-                time: `${i}:30 PM`
-            });
+            timeList.push({ time: `${i}:00 PM` });
+            timeList.push({ time: `${i}:30 PM` });
         }
         setTimeList(timeList);
     };
@@ -60,77 +48,92 @@ export default function BookingModal({ hideModal, service }) {
     };
 
     const handleBookAppointment = async () => {
-    if (!selectedDate || !selectedTime || !service || !service.businessid || !userDetail) {
-        const message = "Please select date and time!";
-        if (Platform.OS === 'android') {
-            ToastAndroid.show(message, ToastAndroid.SHORT);
-        } else {
-            Alert.alert('Message', message);
+        if (!selectedDate || !selectedTime || !service || !service.businessid || !userDetail) {
+            const message = "Please select date and time!";
+            if (Platform.OS === 'android') {
+                ToastAndroid.show(message, ToastAndroid.SHORT);
+            } else {
+                Alert.alert('Message', message);
+            }
+            console.error("Invalid service data:", service);
+            return;
         }
-        console.error("Invalid service data:", service);
-        return;
-    }
-
-    try {
-        // Construct references
-        const businessRef = doc(db, 'BusinessList', service.businessid);
-
-        // Convert selected date and time to JavaScript Date object
-        const [day, month, year] = selectedDate.toLocaleDateString('en-GB').split('/');
-        const [hours, minutes] = selectedTime.split(':');
-        const bookingDateTime = new Date(year, month - 1, day, hours, minutes);
-        const currentDateTime = new Date();
-
-        // Determine booking status
-        let bookingStatus = 'Booked';
-        if (
-            currentDateTime > bookingDateTime ||
-            (currentDateTime.toDateString() === bookingDateTime.toDateString() &&
-                currentDateTime.getHours() > bookingDateTime.getHours()) ||
-            (currentDateTime.getHours() === bookingDateTime.getHours() &&
-                currentDateTime.getMinutes() > bookingDateTime.getMinutes())
-        ) {
-            bookingStatus = 'Completed';
+    
+        try {
+            // Construct references
+            const businessRef = doc(db, 'BusinessList', service.businessid);
+    
+            // Convert selected date and time to JavaScript Date object
+            const bookingDateTime = new Date(selectedDate);
+            const [hours, minutes] = selectedTime.split(':');
+            bookingDateTime.setHours(parseInt(hours));
+            bookingDateTime.setMinutes(parseInt(minutes));
+    
+            console.log("Selected Date:", selectedDate);
+            console.log("Selected Time:", selectedTime);
+            console.log("Booking Date and Time:", bookingDateTime);
+    
+            const currentDateTime = new Date();
+            console.log("Current Date and Time:", currentDateTime);
+    
+            // Check if booking date and time have passed
+            if (currentDateTime > bookingDateTime) {
+                if (Platform.OS === 'android') {
+                    ToastAndroid.show("Please select a future date and time!", ToastAndroid.LONG);
+                } else {
+                    Alert.alert('Error', "Please select a future date and time!");
+                }
+                return;
+            }
+    
+            // Determine booking status
+            let bookingStatus = 'Booked';
+            if (currentDateTime > bookingDateTime) {
+                bookingStatus = 'Completed';
+            }
+    
+            console.log("Booking Status:", bookingStatus);
+    
+            // Add booking to Firestore
+            const bookingRef = await addDoc(collection(db, 'Booking'), {
+                userName: userDetail?.given_name,
+                userEmail: userDetail?.email,
+                date: formatDate(selectedDate),
+                time: selectedTime,
+                note: note,
+                businessList: businessRef,
+                service: {
+                    Category: service.Category,
+                    Price: service.Price,
+                    ServiceName: service.ServiceName,
+                },
+                bookingStatus: bookingStatus,
+            });
+    
+            console.log("Booking added with ID: ", bookingRef.id);
+    
+            if (Platform.OS === 'android') {
+                ToastAndroid.show("Booking added successfully!", ToastAndroid.SHORT);
+            } else {
+                Alert.alert('Success', "Booking added successfully!");
+            }
+    
+            // Close the modal after successful booking
+            hideModal();
+    
+        } catch (error) {
+            console.error("Error adding booking: ", error);
+    
+            if (Platform.OS === 'android') {
+                ToastAndroid.show("Error adding booking. Please try again.", ToastAndroid.SHORT);
+            } else {
+                Alert.alert('Error', "Error adding booking. Please try again.");
+            }
         }
-
-        // Add booking to Firestore
-        const bookingRef = await addDoc(collection(db, 'Booking'), {
-            userName: userDetail?.given_name,
-            userEmail: userDetail?.email,
-            date: formatDate(selectedDate),
-            time: selectedTime,
-            note: note,
-            businessList: businessRef,
-            service: {
-                Category: service.Category,
-                Price: service.Price,
-                ServiceName: service.ServiceName,
-            },
-            bookingStatus: bookingStatus,
-        });
-
-        console.log("Booking added with ID: ", bookingRef.id);
-
-        if (Platform.OS === 'android') {
-            ToastAndroid.show("Booking added successfully!", ToastAndroid.SHORT);
-        } else {
-            Alert.alert('Success', "Booking added successfully!");
-        }
-
-        // Close the modal after successful booking
-        hideModal();
-
-    } catch (error) {
-        console.error("Error adding booking: ", error);
-
-        if (Platform.OS === 'android') {
-            ToastAndroid.show("Error adding booking. Please try again.", ToastAndroid.SHORT);
-        } else {
-            Alert.alert('Error', "Error adding booking. Please try again.");
-        }
-    }
-};
-
+    };
+    
+    
+    
 
     return (
         <ScrollView>
