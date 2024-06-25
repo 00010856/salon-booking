@@ -1,12 +1,18 @@
 import React, { useState } from 'react';
-import { View, Text, Image, ActivityIndicator, StyleSheet } from 'react-native';
+import { View, Text, Image, ActivityIndicator, StyleSheet, TouchableOpacity } from 'react-native';
 import Colors from '../../Utils/Colors';
+import { useNavigation } from '@react-navigation/native';
 
 export default function PopularBusinessCard({ business, fontFamily }) {
   const [loading, setLoading] = useState(true);
+  const navigation = useNavigation();
+
+  const navigateToBusinessDetail = () => {
+    navigation.navigate('business-detail', { businessid: business.id });
+  };
 
   return (
-    <View style={styles.cardContainer}>
+    <TouchableOpacity style={styles.cardContainer} onPress={navigateToBusinessDetail}>
       <View style={styles.imageContainer}>
         {loading && (
           <ActivityIndicator
@@ -43,7 +49,7 @@ export default function PopularBusinessCard({ business, fontFamily }) {
           )}
         </View>
       </View>
-    </View>
+    </TouchableOpacity>
   );
 }
 

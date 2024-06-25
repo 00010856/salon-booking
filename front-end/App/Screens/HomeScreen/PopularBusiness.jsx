@@ -1,50 +1,71 @@
-import { View, Text, FlatList } from 'react-native'
-import React, { useEffect, useState } from 'react'
-import Heading from '../../Components/Heading'
-import { collection, doc, getDocs, query, limit } from 'firebase/firestore'
-import { db } from '../../Configs/FirebaseConfig'
-import PopularBusinessCard from './PopularBusinessCard'
-
-
+import React, { useEffect, useState } from 'react';
+import { View, FlatList, ActivityIndicator, StyleSheet } from 'react-native';
+import Heading from '../../Components/Heading';
+import { collection, getDocs, query, limit } from 'firebase/firestore';
+import { db } from '../../Configs/FirebaseConfig';
+import PopularBusinessCard from './PopularBusinessCard';
 
 export default function PopularBusiness() {
-  
-    const [businessList, setBusinessList] = useState([]);
-    
-    useEffect(() => {
-        GetBusinessList();
-    },[])
-    
-    const GetBusinessList = async() => {
-        setBusinessList([]);
-        const q = query(collection(db, 'BusinessList'),  limit(10))
-        const querySnapshot = await getDocs(q)
+  const [businessList, setBusinessList] = useState([]);
+  const [loading, setLoading] = useState(true);
 
-        querySnapshot.forEach((doc) => {
-            setBusinessList(prev=>[...prev, doc.data()])
-        })
-    } 
+  useEffect(() => {
+    getBusinessList();
+  }, []);
 
-    
+  const getBusinessList = async () => {
+    setLoading(true);
+    try {
+      const q = query(collection(db, 'BusinessList'), limit(10));
+      const querySnapshot = await getDocs(q);
 
+      const businesses = [];
+      querySnapshot.forEach(doc => {
+        businesses.push({ id: doc.id, ...doc.data() });
+      });
 
-    return (
-    <View>
-        <View>
+      setBusinessList(businesses);
+    } catch (error) {
+      console.error('Error fetching businesses:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <View style={styles.container}>
+      <View>
         <Heading text={'Popular Salons'} isVewAll={true} />
-        </View>
+      </View>
 
+      {loading ? (
+        <ActivityIndicator size="large" color="black" style={styles.activityIndicator} />
+      ) : (
         <FlatList
-            data={businessList}
-            horizontal = {true}
-            showsHorizontalScrollIndicator = {false}
-            renderItem={({item, index}) => (
-                <PopularBusinessCard
-                key = {index}
-                business = {item}
-                />
-            )}
+          data={businessList}
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          keyExtractor={(item, index) => item.id}
+          renderItem={({ item }) => (
+            <PopularBusinessCard key={item.id} business={item} />
+          )}
+          contentContainerStyle={styles.flatListContainer}
         />
+      )}
     </View>
-  )
+  );
 }
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    paddingTop: 20,
+    paddingHorizontal: 10,
+  },
+  activityIndicator: {
+    marginTop: 50,
+  },
+  flatListContainer: {
+    paddingBottom: 20,
+  },
+});
