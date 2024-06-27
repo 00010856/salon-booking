@@ -7,6 +7,7 @@ import ProfileScreen from '../Screens/ProfileScreen/ProfileScreen';
 import Colors from '../Utils/Colors';
 import { Ionicons } from '@expo/vector-icons';
 import HomeNavigation from './HomeNavigation';
+import FavoriteScreen from '../Screens/FavoriteScreen/FavoriteScreen';
 
 const Tab = createBottomTabNavigator();
 
@@ -32,6 +33,16 @@ export default function TabNavigation() {
               ),
               tabBarLabel: ({color}) => (
                 <Text style={{color: color, fontFamily: 'Verdana'}}>Booking</Text>
+              )
+            }}
+        />
+        <Tab.Screen name='Favorite' component={FavoriteScreen}
+            options={{
+              tabBarIcon:({color, size}) => (
+                <Ionicons name="heart-outline" size={24} color={color} />
+              ),
+              tabBarLabel: ({color}) => (
+                <Text style={{color: color, fontFamily: 'Verdana'}}>Favorite</Text>
               )
             }}
         />

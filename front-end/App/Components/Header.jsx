@@ -1,8 +1,10 @@
-import { View, Text, Image, TextInput, StyleSheet } from 'react-native'
+import { View, Text, Image, TextInput, StyleSheet, TouchableOpacity } from 'react-native'
 import React, { useEffect, useState } from 'react'
 import { client } from '../Utils/KindConfig'
 import Colors from '../Utils/Colors';
 import { FontAwesome } from '@expo/vector-icons'
+import { useNavigation, useRoute } from '@react-navigation/native';
+
 
 export default function Header() {
 
@@ -16,6 +18,8 @@ export default function Header() {
         const user = await client.getUserDetails();
         setUserDetail(user)
     }
+
+    const navigation = useNavigation();
   
     return (
     <>
@@ -30,7 +34,9 @@ export default function Header() {
                 <Text style={{fontSize: 20, fontFamily: 'Verdana', fontWeight: 'bold', color: Colors.WHITE}}>{userDetail?.given_name}</Text>
             </View>
         </View>
-        <FontAwesome name='bookmark-o' size={27} color='white' />
+        <TouchableOpacity     onPress={() => navigation.navigate('booking')}>
+            <FontAwesome name='bookmark-o' size={27} color='white' />
+        </TouchableOpacity>
         </View>
         {/* Search bar section */}
         <View style={styles.searchBarContainer}>

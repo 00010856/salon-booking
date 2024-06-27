@@ -11,6 +11,7 @@ export default function PopularBusinessCard({ business, fontFamily }) {
     navigation.navigate('business-detail', { businessid: business.id });
   };
 
+
   return (
     <TouchableOpacity style={styles.cardContainer} onPress={navigateToBusinessDetail}>
       <View style={styles.imageContainer}>

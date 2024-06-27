@@ -9,7 +9,7 @@ import { client } from '../../Utils/KindConfig';
 import Colors from '../../Utils/Colors';
 import PageHeading from '../../Components/PageHeading';
 
-export default function UserBookings() {
+export default function BookingScreen() {
   const navigation = useNavigation();
   const [bookings, setBookings] = useState([]);
   const [loading, setLoading] = useState(true);

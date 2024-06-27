@@ -5,6 +5,8 @@ import HomeScreen from '../Screens/HomeScreen/HomeScreen';
 import BusinessListByCategory from '../Screens/BusinessListByCategoryScreen/BusinessListByCategoryScreen';
 import CategoryListScreen from '../Screens/CategoryListScreen/CategoryListScreen';
 import BusinessDetailScreen from '../Screens/BusinessDetailScreen/BusinessDetailScreen';
+import BookingScreen from '../Screens/BookingScreen/BookingScreen';
+
 
 const Stack = createStackNavigator();
 
@@ -15,6 +17,7 @@ export default function HomeNavigation() {
       <Stack.Screen name='business-list' component={BusinessListByCategory} />
       <Stack.Screen name='category-list' component={CategoryListScreen} />
       <Stack.Screen name='business-detail' component={BusinessDetailScreen} />
+      <Stack.Screen name='booking' component={BookingScreen} />
     </Stack.Navigator>
   );
 }
