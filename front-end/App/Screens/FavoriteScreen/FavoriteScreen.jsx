@@ -3,10 +3,12 @@ import { View, Text, FlatList, ActivityIndicator, TouchableOpacity, StyleSheet }
 import { useNavigation } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import Colors from '../../Utils/Colors';
-import { collection, getDocs, query } from 'firebase/firestore'; 
+import { collection, getDocs, query, where } from 'firebase/firestore'; 
 import { db } from '../../Configs/FirebaseConfig'; 
 import PageHeading from '../../Components/PageHeading';
 import BusinessListCard from '../BusinessListByCategoryScreen/BusinessListCard';
+import { client } from '../../Utils/KindConfig';
+
 
 const FavoriteScreen = () => {
   const navigation = useNavigation();
@@ -22,11 +24,22 @@ const FavoriteScreen = () => {
     getFavoriteBusinesses();
   }, []);
 
+  const [ userDetail,setUserDetail ] =useState();
+    
+  useEffect(() => {
+      getUserDetails();
+  }, [])
+
+  const getUserDetails = async () => {
+      const user = await client.getUserDetails();
+      setUserDetail(user)
+  }
+
   const getFavoriteBusinesses = async () => {
     setLoading(true);
     setError(null);
     try {
-      const q = query(collection(db, 'Favorite'));
+      const q = query(collection(db, 'Favorite'), where('userEmail', '==', userDetail?.email));
       const querySnapshot = await getDocs(q);
       const favoriteBusinessList = querySnapshot.docs.map(doc => doc.data());
       setFavoriteBusinesses(favoriteBusinessList);
