@@ -61,6 +61,7 @@ export default function Intro({ business }) {
       }
 
       const favoriteRef = doc(db, 'Favorite', `${user.email}_${business.id}`);
+
       if (isFavorite) {
         await deleteDoc(favoriteRef);
       } else {

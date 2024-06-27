@@ -46,7 +46,7 @@ const FavoriteScreen = () => {
   return (
     <View style={styles.container}>
       <View style={styles.headerContainer}>
-        <PageHeading title="Favorite Businesses" />
+        <PageHeading title="My Favorite Salon" />
         <TouchableOpacity onPress={reloadFavoriteBusinesses}>
           {loading ? (
             <ActivityIndicator size="small" color={Colors.WHITE} />
