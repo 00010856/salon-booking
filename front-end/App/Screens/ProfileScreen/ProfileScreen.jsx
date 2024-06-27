@@ -1,5 +1,5 @@
 import React, { useContext, useState, useEffect } from 'react';
-import { View, Text, Button, Image, StyleSheet, FlatList, TouchableOpacity } from 'react-native';
+import { View, Text, Button, Image, StyleSheet, FlatList, TouchableOpacity, Linking } from 'react-native';
 import { AuthContext } from '../../../App';
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
@@ -35,6 +35,7 @@ const ProfileScreen = () => {
       icon: 'heart-sharp',
       action: () => navigation.navigate('favorite'),
     },
+    
   ];
 
   // Function to handle logout
@@ -48,6 +49,11 @@ const ProfileScreen = () => {
       console.error('Error logging out:', error);
     }
   };
+
+  // Need to change email
+  const onMessageBtnClick = () => {
+    Linking.openURL('mailto:00010856wiut@gmail.com?subject=I am looking for your support')
+  }
 
   return (
     <View style={styles.container}>
@@ -78,10 +84,14 @@ const ProfileScreen = () => {
           </TouchableOpacity>  
         )}
         />
+          <TouchableOpacity style={styles.contactButton} onPress={onMessageBtnClick}>
+            <Ionicons name="mail" size={40} color={Colors.PRIMARY}/>
+            <Text style={styles.menuText}>Contact Us</Text>
+          </TouchableOpacity>
           <TouchableOpacity style={styles.logoutButton} onPress={handleLogout}>
             <Ionicons name="log-out-sharp" size={40} color={Colors.PRIMARY}/>
             <Text style={styles.menuText}>Log out</Text>
-        </TouchableOpacity>
+          </TouchableOpacity>
       </View>
       
     </View>
@@ -148,6 +158,14 @@ const styles = StyleSheet.create({
     marginBottom: 40, 
     paddingHorizontal: 80,
     marginLeft: 5
+  },
+  contactButton: {
+    display:'flex',
+    flexDirection:'row', 
+    alignItems: 'center', 
+    gap: 10, 
+    marginBottom: 40, 
+    paddingHorizontal: 80,
   },
 });
 
