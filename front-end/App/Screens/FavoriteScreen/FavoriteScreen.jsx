@@ -9,31 +9,37 @@ import PageHeading from '../../Components/PageHeading';
 import BusinessListCard from '../BusinessListByCategoryScreen/BusinessListCard';
 import { client } from '../../Utils/KindConfig';
 
-
 const FavoriteScreen = () => {
   const navigation = useNavigation();
   const [loading, setLoading] = useState(true);
   const [favoriteBusinesses, setFavoriteBusinesses] = useState([]);
   const [error, setError] = useState(null);
+  const [userDetail, setUserDetail] = useState(null);
 
   useEffect(() => {
     navigation.setOptions({
       headerShown: false,
       headerTitle: 'Favorite Businesses'
     });
-    getFavoriteBusinesses();
+    getUserDetails(); // Fetch user details when component mounts
   }, []);
 
-  const [ userDetail,setUserDetail ] =useState();
-    
   useEffect(() => {
-      getUserDetails();
-  }, [])
+    // Execute only if userDetail changes
+    if (userDetail) {
+      getFavoriteBusinesses();
+    }
+  }, [userDetail]); // Add userDetail to dependency array
 
   const getUserDetails = async () => {
+    try {
       const user = await client.getUserDetails();
-      setUserDetail(user)
-  }
+      setUserDetail(user);
+    } catch (error) {
+      console.error('Error fetching user details:', error);
+      setError('Error fetching user details. Please try again later.');
+    }
+  };
 
   const getFavoriteBusinesses = async () => {
     setLoading(true);
@@ -79,7 +85,7 @@ const FavoriteScreen = () => {
             data={favoriteBusinesses}
             keyExtractor={(item, index) => index.toString()} 
             renderItem={({ item }) => (
-                <BusinessListCard
+              <BusinessListCard
                 business={{
                   id: item.businessId,
                   name: item.businessName,
