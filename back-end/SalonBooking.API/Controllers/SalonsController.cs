@@ -34,7 +34,7 @@ public class SalonsController(ISalonRepository salonRepository) : ControllerBase
         }
         catch (Exception ex)
         {
-            return new() { Status = -1, ErrorMessage = ex.Message };
+            return new() { StatusCode = -1, ErrorMessage = ex.Message };
         }
     }
 }

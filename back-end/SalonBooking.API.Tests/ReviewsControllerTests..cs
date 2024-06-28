@@ -51,7 +51,7 @@ public class ReviewsControllerTests
         };
 
         mockRepo.Setup(m => m.AddReviewAsync(salonId, validReview))
-            .ReturnsAsync(new GeneralResponse() { Status = 1 });
+            .ReturnsAsync(new GeneralResponse() { StatusCode = 1 });
         var controller = new ReviewsController(mockRepo.Object);
 
         // Act
@@ -59,7 +59,7 @@ public class ReviewsControllerTests
 
         // Assert
         Assert.IsType<GeneralResponse>(response);
-        Assert.Equal(exptected, response.Status);
+        Assert.Equal(exptected, response.StatusCode);
     }
 
     [Fact]
@@ -79,7 +79,7 @@ public class ReviewsControllerTests
 
         // Assert
         Assert.IsType<GeneralResponse>(response);
-        Assert.Equal(exptected, response.Status);
+        Assert.Equal(exptected, response.StatusCode);
     }
 
     [Fact]

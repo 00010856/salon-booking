@@ -12,5 +12,5 @@ public class ReviewCreateRequest
 
     // Score from 1 to 5
     [Range(1, 5)]
-    public byte Score { get; set; }
+    public int Score { get; set; }
 }

@@ -27,7 +27,7 @@ public class SalonRepository(ApplicationDbContext context, IMapper mapper) : ISa
         int resultCount = await _context.SaveChangesAsync();
         return new()
         {
-            Status = resultCount,
+            StatusCode = resultCount,
             ErrorMessage = resultCount > 0 ? null : "Something went wrong, could not add a review"
         };
     }

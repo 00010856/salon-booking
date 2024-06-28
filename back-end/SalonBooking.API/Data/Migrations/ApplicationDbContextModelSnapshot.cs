@@ -40,8 +40,8 @@ namespace SalonBooking.API.Data.Migrations
                     b.Property<int>("SalonId")
                         .HasColumnType("int");
 
-                    b.Property<byte>("Score")
-                        .HasColumnType("tinyint");
+                    b.Property<int>("Score")
+                        .HasColumnType("int");
 
                     b.Property<string>("Title")
                         .IsRequired()

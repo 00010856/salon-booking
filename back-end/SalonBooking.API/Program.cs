@@ -1,5 +1,8 @@
+using FluentValidation;
 using Microsoft.EntityFrameworkCore;
 using SalonBooking.API.Data;
+using SalonBooking.API.Helpers.Validators;
+using SalonBooking.API.Models.Entities;
 using SalonBooking.API.Repository;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -11,6 +14,7 @@ builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 builder.Services.AddAutoMapper(AppDomain.CurrentDomain.GetAssemblies());
+builder.Services.AddScoped<IValidator<Review>, ReviewValidator>();
 
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
 {
