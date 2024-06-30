@@ -7,11 +7,11 @@ namespace SalonBooking.API.Tests;
 /// </summary>
 internal class DummyData
 {
-    internal Salon SampleSalon = new()
+    internal Salon SampleSalon => new()
     {
         Id = new Random().Next(1, int.MaxValue),
         Description = "A nice and friendly place that always listen to clients.",
         Title = "Beauty Me",
-        CreatedAt = DateTime.Now.AddYears(-3),
+        CreatedAt = DateTime.UtcNow.AddYears(-3),
     };
 }
