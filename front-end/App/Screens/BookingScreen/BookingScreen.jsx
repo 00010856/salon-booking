@@ -41,55 +41,58 @@ export default function BookingScreen() {
 
   const getUserBookings = async () => {
     if (!userDetail?.email) {
-      setLoading(false);
-      return;
+        setLoading(false);
+        return;
     }
-  
+
     setLoading(true);
     setError(null);
-  
+
     try {
-      const bookingsQuery = query(
-        collection(db, 'Booking'),
-        where('userEmail', '==', userDetail.email)
-      );
-      const querySnapshot = await getDocs(bookingsQuery);
-      const userBookings = await Promise.all(querySnapshot.docs.map(async doc => {
-        const bookingData = doc.data();
-        const businessRef = bookingData.businessList;
-  
-        // Fetch business details using the reference
-        const businessSnapshot = await getDoc(businessRef);
-        const businessData = businessSnapshot.data();
-  
-        // Check if a review has been added for this booking
-        const reviewQuery = query(
-          collection(db, 'Review'),
-          where('userEmail', '==', userDetail.email),
-          where('bookingId', '==', doc.id)
+        const bookingsQuery = query(
+            collection(db, 'Booking'),
+            where('userEmail', '==', userDetail.email)
         );
-        const reviewSnapshot = await getDocs(reviewQuery);
-        const reviewAdded = !reviewSnapshot.empty;
-  
-        return {
-          id: doc.id,
-          ...bookingData,
-          businessName: businessData.name,
-          businessImage: businessData.imageUrl,
-          businessId: doc.id,
-          bookingStatus: determineBookingStatus(bookingData.date, bookingData.time),
-          reviewAdded, // Add reviewAdded flag to the booking object
-        };
-      }));
-  
-      setBookings(userBookings);
+        const querySnapshot = await getDocs(bookingsQuery);
+        const userBookings = await Promise.all(querySnapshot.docs.map(async doc => {
+            const bookingData = doc.data();
+            const businessRef = bookingData.businessList;
+
+            // Fetch business details using the reference
+            const businessSnapshot = await getDoc(businessRef);
+            const businessData = businessSnapshot.data();
+
+            // Check if a review has been added for this booking
+            const reviewQuery = query(
+                collection(db, 'Review'),
+                where('userEmail', '==', userDetail.email),
+                where('bookingId', '==', doc.id)
+            );
+            const reviewSnapshot = await getDocs(reviewQuery);
+            const reviewAdded = !reviewSnapshot.empty;
+
+            return {
+                id: doc.id,
+                ...bookingData,
+                businessName: businessData.name,
+                businessImage: businessData.imageUrl,
+                businessId: doc.id,
+                bookingStatus: determineBookingStatus(bookingData.date, bookingData.time),
+                reviewAdded, // Add reviewAdded flag to the booking object
+            };
+        }));
+
+        // Sort bookings by date
+        userBookings.sort((a, b) => new Date(a.date) - new Date(b.date));
+
+        setBookings(userBookings);
     } catch (error) {
-      console.error('Error fetching user bookings:', error);
-      setError('Error fetching bookings. Please try again later.');
+        console.error('Error fetching user bookings:', error);
+        setError('Error fetching bookings. Please try again later.');
     } finally {
-      setLoading(false);
+        setLoading(false);
     }
-  };
+};
   
 
   const reloadBookings = () => {
