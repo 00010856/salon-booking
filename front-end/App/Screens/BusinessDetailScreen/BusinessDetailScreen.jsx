@@ -7,6 +7,7 @@ import { db } from '../../Configs/FirebaseConfig';
 import Intro from './Intro';
 import Detail from './Detail';
 import Services from './Services';
+import Reviews from './Reviews';
 import { createMaterialTopTabNavigator } from '@react-navigation/material-top-tabs';
 
 const Tab = createMaterialTopTabNavigator();
@@ -75,6 +76,9 @@ export default function BusinessDetailScreen() {
         </Tab.Screen>
         <Tab.Screen name="Details">
           {() => <Detail business={business} />}
+        </Tab.Screen>
+        <Tab.Screen name="Reviews">
+          {() => <Reviews business={business} businessid={businessid} />}
         </Tab.Screen>
       </Tab.Navigator>
     </View>

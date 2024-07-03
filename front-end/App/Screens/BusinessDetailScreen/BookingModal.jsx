@@ -108,8 +108,10 @@ export default function BookingModal({ hideModal, service }) {
                     ServiceName: service.ServiceName,
                 },
                 bookingStatus: bookingStatus,
+                businessid: service.businessid,
             });
     
+            // Retrieve the auto-generated booking ID
             console.log("Booking added with ID: ", bookingRef.id);
     
             if (Platform.OS === 'android') {
@@ -131,7 +133,6 @@ export default function BookingModal({ hideModal, service }) {
             }
         }
     };
-    
     
     
 

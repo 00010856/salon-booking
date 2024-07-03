@@ -63,7 +63,8 @@ export default function ReviewModal({ visible, onClose, booking }) {
   try {
     // Construct review data object
     const reviewData = {
-      businessId: booking.businessId,
+      bookingId: booking.businessId, 
+      businessId: booking.businessid,     
       businessName: booking.businessName,
       serviceName: booking.service.ServiceName,
       userName: userDetail.given_name,

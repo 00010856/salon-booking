@@ -66,7 +66,7 @@ export default function BookingScreen() {
         const reviewQuery = query(
           collection(db, 'Review'),
           where('userEmail', '==', userDetail.email),
-          where('businessId', '==', doc.id)
+          where('bookingId', '==', doc.id)
         );
         const reviewSnapshot = await getDocs(reviewQuery);
         const reviewAdded = !reviewSnapshot.empty;
