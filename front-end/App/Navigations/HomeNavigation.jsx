@@ -7,7 +7,7 @@ import CategoryListScreen from '../Screens/CategoryListScreen/CategoryListScreen
 import BusinessDetailScreen from '../Screens/BusinessDetailScreen/BusinessDetailScreen';
 import BookingScreen from '../Screens/BookingScreen/BookingScreen';
 import FavoriteScreen from '../Screens/FavoriteScreen/FavoriteScreen';
-
+import ReviewScreen from '../Screens/BookingScreen/ReviewScreen';
 
 const Stack = createStackNavigator();
 
@@ -20,6 +20,7 @@ export default function HomeNavigation() {
       <Stack.Screen name='business-detail' component={BusinessDetailScreen} />
       <Stack.Screen name='booking' component={BookingScreen} />
       <Stack.Screen name='favorite' component={FavoriteScreen} />
+      <Stack.Screen name='review' component={ReviewScreen} />
     </Stack.Navigator>
   );
 }

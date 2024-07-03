@@ -2,6 +2,7 @@ import React, { useContext, useState, useEffect } from 'react';
 import { View, Text, Button, Image, StyleSheet, FlatList, TouchableOpacity, Linking } from 'react-native';
 import { AuthContext } from '../../../App';
 import { Ionicons } from '@expo/vector-icons';
+import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { useNavigation } from '@react-navigation/native';
 import Colors from '../../Utils/Colors';
 import { client } from '../../Utils/KindConfig';
@@ -35,7 +36,6 @@ const ProfileScreen = () => {
       icon: 'heart-sharp',
       action: () => navigation.navigate('favorite'),
     },
-    
   ];
 
   // Function to handle logout
@@ -55,6 +55,10 @@ const ProfileScreen = () => {
     Linking.openURL('mailto:00010856wiut@gmail.com?subject=I am looking for your support')
   }
 
+  const onReviewBtnClick = () => {
+    navigation.navigate('review')
+  }
+
   return (
     <View style={styles.container}>
       {/* Profile information */}
@@ -72,7 +76,7 @@ const ProfileScreen = () => {
       </View>
 
       {/* Render profile menu */}
-      <View style={{paddingTop: 100}}>
+      <View style={{paddingTop: 70}}>
         <FlatList
         data={profileMenu}
         renderItem={({item, index}) => (
@@ -84,6 +88,10 @@ const ProfileScreen = () => {
           </TouchableOpacity>  
         )}
         />
+          <TouchableOpacity style={styles.contactButton} onPress={onReviewBtnClick}>
+            <MaterialIcons name="rate-review" size={40} color={Colors.PRIMARY}/>
+            <Text style={styles.menuText}>My Review</Text>
+          </TouchableOpacity>
           <TouchableOpacity style={styles.contactButton} onPress={onMessageBtnClick}>
             <Ionicons name="mail" size={40} color={Colors.PRIMARY}/>
             <Text style={styles.menuText}>Contact Us</Text>

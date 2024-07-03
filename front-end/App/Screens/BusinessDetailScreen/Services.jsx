@@ -167,5 +167,6 @@ const styles = StyleSheet.create({
     fontFamily: 'Verdana',
     fontSize: 14,
     color: Colors.WHITE,
+    fontWeight: 'bold'
   },
 });

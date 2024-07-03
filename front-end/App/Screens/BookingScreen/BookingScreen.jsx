@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, TouchableOpacity, FlatList, ActivityIndicator, Image, StyleSheet } from 'react-native';
+import { View, Text, TouchableOpacity, FlatList, ActivityIndicator, Image, StyleSheet, Modal } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import Feather from '@expo/vector-icons/Feather';
@@ -8,6 +8,7 @@ import { db } from '../../Configs/FirebaseConfig';
 import { client } from '../../Utils/KindConfig';
 import Colors from '../../Utils/Colors';
 import PageHeading from '../../Components/PageHeading';
+import ReviewModal from './ReviewModal';
 
 export default function BookingScreen() {
   const navigation = useNavigation();
@@ -15,6 +16,8 @@ export default function BookingScreen() {
   const [loading, setLoading] = useState(true);
   const [userDetail, setUserDetail] = useState(null);
   const [error, setError] = useState(null);
+  const [showReviewModal, setShowReviewModal] = useState(false);
+  const [selectedBooking, setSelectedBooking] = useState(null);
 
   useEffect(() => {
     getUserDetails();
@@ -41,10 +44,10 @@ export default function BookingScreen() {
       setLoading(false);
       return;
     }
-
+  
     setLoading(true);
     setError(null);
-
+  
     try {
       const bookingsQuery = query(
         collection(db, 'Booking'),
@@ -54,11 +57,20 @@ export default function BookingScreen() {
       const userBookings = await Promise.all(querySnapshot.docs.map(async doc => {
         const bookingData = doc.data();
         const businessRef = bookingData.businessList;
-
+  
         // Fetch business details using the reference
         const businessSnapshot = await getDoc(businessRef);
         const businessData = businessSnapshot.data();
-
+  
+        // Check if a review has been added for this booking
+        const reviewQuery = query(
+          collection(db, 'Review'),
+          where('userEmail', '==', userDetail.email),
+          where('businessId', '==', doc.id)
+        );
+        const reviewSnapshot = await getDocs(reviewQuery);
+        const reviewAdded = !reviewSnapshot.empty;
+  
         return {
           id: doc.id,
           ...bookingData,
@@ -66,9 +78,10 @@ export default function BookingScreen() {
           businessImage: businessData.imageUrl,
           businessId: doc.id,
           bookingStatus: determineBookingStatus(bookingData.date, bookingData.time),
+          reviewAdded, // Add reviewAdded flag to the booking object
         };
       }));
-
+  
       setBookings(userBookings);
     } catch (error) {
       console.error('Error fetching user bookings:', error);
@@ -77,6 +90,7 @@ export default function BookingScreen() {
       setLoading(false);
     }
   };
+  
 
   const reloadBookings = () => {
     setLoading(true);
@@ -85,40 +99,49 @@ export default function BookingScreen() {
 
   const determineBookingStatus = (bookingDate, bookingTime) => {
     try {
-        // Convert booking date and time into a JavaScript Date object
-        const bookingDateTime = new Date(bookingDate);
-        const [hours, minutes] = bookingTime.split(':');
-        bookingDateTime.setHours(parseInt(hours));
-        bookingDateTime.setMinutes(parseInt(minutes));
+      // Convert booking date and time into a JavaScript Date object
+      const bookingDateTime = new Date(bookingDate);
+      const [hours, minutes] = bookingTime.split(':');
+      bookingDateTime.setHours(parseInt(hours));
+      bookingDateTime.setMinutes(parseInt(minutes));
 
-        // Get current date and time
-        const currentDateTime = new Date();
+      // Get current date and time
+      const currentDateTime = new Date();
 
-        // Determine booking status
-        let bookingStatus = 'Booked';
-        if (currentDateTime > bookingDateTime) {
-            bookingStatus = 'Completed';
-        }
+      // Determine booking status
+      let bookingStatus = 'Booked';
+      if (currentDateTime > bookingDateTime) {
+        bookingStatus = 'Completed';
+      }
 
-        return bookingStatus;
+      return bookingStatus;
     } catch (error) {
-        console.error('Error parsing date or time:', error);
-        return 'Unknown'; // Handle parsing errors gracefully
+      console.error('Error parsing date or time:', error);
+      return 'Unknown'; // Handle parsing errors gracefully
     }
-};
+  };
 
+  const handleOpenReviewModal = (booking) => {
+    setSelectedBooking(booking);
+    setShowReviewModal(true);
+  };
 
-const renderBookingItem = ({ item }) => {
-  const bookingStatus = determineBookingStatus(item.date, item.time);
+  const handleReviewModalClose = () => {
+    setShowReviewModal(false);
+    reloadBookings(); // Reload bookings after closing review modal
+  };
 
-  // Determine status colors based on bookingStatus
-  let statusBackgroundColor = Colors.SECONDARY;
-  let statusColor = Colors.PRIMARY;
-
-  if (bookingStatus === 'Completed') {
+  const renderBookingItem = ({ item }) => {
+    const bookingStatus = determineBookingStatus(item.date, item.time);
+  
+    // Determine status colors based on bookingStatus
+    let statusBackgroundColor = Colors.SECONDARY;
+    let statusColor = Colors.PRIMARY;
+  
+    if (bookingStatus === 'Completed') {
       statusBackgroundColor = Colors.LIGHTGREEN;
       statusColor = Colors.GREEN;
-  }
+    }
   
     return (
       <View style={styles.bookingCard}>
@@ -133,7 +156,10 @@ const renderBookingItem = ({ item }) => {
           <Text style={styles.businessName}>{item.businessName}</Text>
           <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 5 }}>
             <Feather name="calendar" size={20} color={Colors.PRIMARY} />
-            <Text style={styles.bookingText}>{item.date}  at {item.time}</Text>
+            <View>
+              <Text style={styles.bookingText}>{item.date}</Text>
+              <Text style={styles.bookingText}>at {item.time}</Text>
+            </View>
           </View>
           <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 5 }}>
             <Feather name="bookmark" size={20} color={Colors.PRIMARY} />
@@ -150,8 +176,7 @@ const renderBookingItem = ({ item }) => {
                 backgroundColor: statusBackgroundColor,
                 color: statusColor,
                 borderRadius: 5,
-                borderRadius: 5,
-                overflow: 'hidden', 
+                overflow: 'hidden',
                 paddingHorizontal: 5,
                 marginTop: 5
               },
@@ -159,13 +184,16 @@ const renderBookingItem = ({ item }) => {
           >
             {bookingStatus}
           </Text>
+          {!item.reviewAdded && bookingStatus === 'Completed' && (
+            <TouchableOpacity style={styles.reviewButton} onPress={() => handleOpenReviewModal(item)}>
+              <Text style={styles.reviewButtonText}>Review</Text>
+            </TouchableOpacity>
+          )}
         </View>
       </View>
     );
   };
   
-
-
 
   return (
     <View style={styles.container}>
@@ -200,6 +228,11 @@ const renderBookingItem = ({ item }) => {
           <Text style={styles.noBookingsText}>No Bookings Found</Text>
         )}
       </View>
+      <ReviewModal
+        visible={showReviewModal}
+        onClose={handleReviewModalClose}
+        booking={selectedBooking}
+      />
     </View>
   );
 }
@@ -282,5 +315,19 @@ const styles = StyleSheet.create({
     color: Colors.RED,
     marginTop: '50%',
     textAlign: 'center',
+  },
+  reviewButton: {
+    paddingHorizontal: 10, 
+    paddingVertical: 7,   
+    borderRadius: 20,      
+    backgroundColor: Colors.PRIMARY,
+    marginTop: 10,
+  },
+  reviewButtonText: {
+    color: Colors.WHITE,
+    fontFamily: 'Verdana',
+    fontSize: 14,
+    textAlign: 'center',
+    fontWeight: 'bold'
   },
 });
