@@ -97,7 +97,7 @@ const ProfileScreen = () => {
             <Text style={styles.menuText}>Contact Us</Text>
           </TouchableOpacity>
           <TouchableOpacity style={styles.logoutButton} onPress={handleLogout}>
-            <Ionicons name="log-out-sharp" size={40} color={Colors.PRIMARY}/>
+            <Ionicons name="log-out-sharp" size={50} color={Colors.PRIMARY}/>
             <Text style={styles.menuText}>Log out</Text>
           </TouchableOpacity>
       </View>
@@ -165,7 +165,6 @@ const styles = StyleSheet.create({
     gap: 10, 
     marginBottom: 40, 
     paddingHorizontal: 80,
-    marginLeft: 5
   },
   contactButton: {
     display:'flex',

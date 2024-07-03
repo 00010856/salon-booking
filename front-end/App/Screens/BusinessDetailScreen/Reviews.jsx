@@ -3,7 +3,25 @@ import { View, Text, FlatList, StyleSheet, ActivityIndicator } from 'react-nativ
 import { collection, query, where, getDocs } from 'firebase/firestore';
 import { db } from '../../Configs/FirebaseConfig';
 import Colors from '../../Utils/Colors';
+import { Ionicons } from '@expo/vector-icons';
+import { FontAwesome5 } from '@expo/vector-icons';
 
+const StarRating = ({ rating }) => {
+  const totalStars = 5;
+  const filledStars = Math.round(rating);
+  const emptyStars = totalStars - filledStars;
+
+  return (
+    <View style={{ flexDirection: 'row' }}>
+      {[...Array(filledStars)].map((_, index) => (
+        <Ionicons key={index} name="star" size={20} color={Colors.PRIMARY} style={{ marginRight: 2 }} />
+      ))}
+      {[...Array(emptyStars)].map((_, index) => (
+        <Ionicons key={index + filledStars} name="star-outline" size={20} color={Colors.PRIMARY} style={{ marginRight: 2 }} />
+      ))}
+    </View>
+  );
+};
 
 const Reviews = ({ businessid }) => {
   const [reviews, setReviews] = useState([]);
@@ -18,25 +36,37 @@ const Reviews = ({ businessid }) => {
           where('businessId', '==', businessid)
         );
         const querySnapshot = await getDocs(reviewsQuery);
-        console.log("Query Snapshot:", querySnapshot); // Log the query snapshot for debugging
         const fetchedReviews = querySnapshot.docs.map(doc => ({
           id: doc.id,
           ...doc.data()
         }));
-        console.log("Fetched Reviews:", fetchedReviews); // Log fetched reviews for debugging
         setReviews(fetchedReviews);
       } catch (error) {
         console.error('Error fetching reviews:', error);
-        // Handle error state or display error message
       } finally {
         setLoading(false);
       }
     };
-  
+
     fetchReviews();
   }, [businessid]);
-  
-  
+
+  const renderReviewItem = ({ item }) => {
+    return (
+      <View style={styles.reviewItem}>
+        <View style={styles.userInfoContainer}>
+          <FontAwesome5 name="user-circle" size={40} color={Colors.GRAY} style={styles.userIcon} />
+          <View style={styles.userInfo}>
+            <Text style={styles.username}>{item.userName}</Text>
+            <StarRating rating={item.rating} />
+            <Text style={styles.date}>{item.createdAt.toDate().toLocaleDateString()}</Text>
+          </View>
+        </View>
+        <Text style={styles.reviewText}>{item.reviewText}</Text>
+        <Text style={styles.serviceName}>Service : {item.serviceName}</Text>
+      </View>
+    );
+  };
 
   if (loading) {
     return (
@@ -52,15 +82,12 @@ const Reviews = ({ businessid }) => {
         <FlatList
           data={reviews}
           keyExtractor={item => item.id}
-          renderItem={({ item }) => (
-            <View style={styles.reviewItem}>
-              <Text>{item.reviewText}</Text>
-              {/* Render other review details as needed */}
-            </View>
-          )}
+          renderItem={renderReviewItem}
         />
       ) : (
-        <Text>No reviews found for this business</Text>
+        <Text style={styles.noReviewsText}>
+          No reviews found for this business
+        </Text>
       )}
     </View>
   );
@@ -77,10 +104,54 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   reviewItem: {
-    padding: 10,
-    borderBottomWidth: 1,
-    borderBottomColor: Colors.LIGHT_GRAY,
+    backgroundColor: Colors.WHITE,
+    padding: 15,
+    borderRadius: 10,
+    marginBottom: 15,
+    shadowColor: Colors.BLACK,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.25,
+    shadowRadius: 3.84,
+    elevation: 5,
+  },
+  userInfoContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
     marginBottom: 10,
+  },
+  userIcon: {
+    marginRight: 10,
+  },
+  userInfo: {
+    flex: 1,
+  },
+  username: {
+    fontFamily: 'Verdana',
+    fontSize: 16,
+    marginBottom: 5,
+    fontWeight: 'bold',
+    color: Colors.BLACK,
+  },
+  date: {
+    fontFamily: 'Verdana',
+    fontSize: 14,
+    color: Colors.GRAY,
+    marginTop: 5
+  },
+  reviewText: {
+    fontFamily: 'Verdana',
+    fontSize: 16,
+    marginBottom: 5,
+  },
+  serviceName: {
+    fontFamily: 'Verdana',
+    fontSize: 12,
+    color: Colors.GRAY,
+  },
+  noReviewsText: {
+    fontFamily: 'Verdana',
+    fontSize: 16,
+    marginTop: 10,
   },
 });
 
