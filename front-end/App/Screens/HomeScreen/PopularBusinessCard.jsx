@@ -1,16 +1,50 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { View, Text, Image, ActivityIndicator, StyleSheet, TouchableOpacity } from 'react-native';
 import Colors from '../../Utils/Colors';
 import { useNavigation } from '@react-navigation/native';
+import { collection, query, where, getDocs } from 'firebase/firestore'; 
+import { db } from '../../Configs/FirebaseConfig';
 
 export default function PopularBusinessCard({ business, fontFamily }) {
   const [loading, setLoading] = useState(true);
+  const [averageRating, setAverageRating] = useState(null); 
+  const [numRatings, setNumRatings] = useState(0); 
   const navigation = useNavigation();
+
+  useEffect(() => {
+    fetchAverageRating();
+  }, []);
+
+  const fetchAverageRating = async () => {
+    try {
+      const reviewQuery = query(
+        collection(db, 'Review'),
+        where('businessId', '==', business.id)
+      );
+      const querySnapshot = await getDocs(reviewQuery);
+
+      // Calculate average rating and number of ratings
+      let totalRating = 0;
+      querySnapshot.forEach(reviewDoc => {
+        const reviewData = reviewDoc.data();
+        totalRating += reviewData.rating;
+      });
+      const avgRating = querySnapshot.size > 0 ? totalRating / querySnapshot.size : 0;
+
+      setAverageRating(avgRating);
+      setNumRatings(querySnapshot.size);
+    } catch (error) {
+      console.error('Error fetching average rating:', error);
+      setAverageRating(0); // Handle error gracefully
+      setNumRatings(0); // Reset number of ratings on error
+    } finally {
+      setLoading(false); 
+    }
+  };
 
   const navigateToBusinessDetail = () => {
     navigation.navigate('business-detail', { businessid: business.id });
   };
-
 
   return (
     <TouchableOpacity style={styles.cardContainer} onPress={navigateToBusinessDetail}>
@@ -37,7 +71,9 @@ export default function PopularBusinessCard({ business, fontFamily }) {
               source={require('./../../../assets/images/star.png')}
               style={styles.starIcon}
             />
-            <Text style={{ fontFamily: fontFamily }}>4.5</Text>
+            <Text style={{ fontFamily: fontFamily }}>
+              {averageRating ? `${averageRating.toFixed(1)} (${numRatings})` : '0 (0)'}
+            </Text>
           </View>
         </View>
         <View style={styles.categoryContainer}>
@@ -79,6 +115,7 @@ const styles = StyleSheet.create({
   },
   activityIndicator: {
     position: 'absolute',
+    color: Colors.PRIMARY
   },
   detailsContainer: {
     marginTop: 10,

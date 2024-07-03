@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, TextInput, TouchableOpacity, StyleSheet, Alert, Platform, ToastAndroid } from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, StyleSheet, Alert, Platform, ToastAndroid, ScrollView, KeyboardAvoidingView } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import Colors from '../../Utils/Colors';
 import { collection, addDoc } from 'firebase/firestore';
@@ -54,40 +54,39 @@ export default function ReviewModal({ visible, onClose, booking }) {
   };
 
   const handleAddReview = async () => {
-  // Ensure all required data is defined
-  if (!reviewText || !rating || !booking || !userDetail) {
-    console.error("Invalid review data:", { reviewText, rating, booking });
-    return;
-  }
+    // Ensure all required data is defined
+    if (!reviewText || !rating || !booking || !userDetail) {
+      console.error("Invalid review data:", { reviewText, rating, booking });
+      return;
+    }
 
-  try {
-    // Construct review data object
-    const reviewData = {
-      bookingId: booking.businessId, 
-      businessId: booking.businessid,     
-      businessName: booking.businessName,
-      serviceName: booking.service.ServiceName,
-      userName: userDetail.given_name,
-      userEmail: userDetail.email,
-      reviewText,
-      rating,
-      createdAt: new Date(),
-    };
+    try {
+      // Construct review data object
+      const reviewData = {
+        bookingId: booking.businessId, 
+        businessId: booking.businessid,     
+        businessName: booking.businessName,
+        serviceName: booking.service.ServiceName,
+        userName: userDetail.given_name,
+        userEmail: userDetail.email,
+        reviewText,
+        rating,
+        createdAt: new Date(),
+      };
 
-    // Add review document to Firestore
-    await addDoc(collection(db, 'Review'), reviewData);
+      // Add review document to Firestore
+      await addDoc(collection(db, 'Review'), reviewData);
 
-    console.log("Review added successfully:", reviewData);
-    showAlert("Review added successfully!");
-    setReviewAdded(true);
-    onClose(); // Close the modal after adding the review
-  } catch (error) {
-    console.error("Error adding review:", error);
-    showAlert('Failed to add review. Please try again.');
-  }
-};
+      console.log("Review added successfully:", reviewData);
+      showAlert("Review added successfully!");
+      setReviewAdded(true);
+      onClose(); // Close the modal after adding the review
+    } catch (error) {
+      console.error("Error adding review:", error);
+      showAlert('Failed to add review. Please try again.');
+    }
+  };
 
-  
   const showAlert = (message) => {
     if (Platform.OS === 'android') {
       ToastAndroid.show(message, ToastAndroid.SHORT);
@@ -99,28 +98,30 @@ export default function ReviewModal({ visible, onClose, booking }) {
   if (!visible) return null;
 
   return (
-    <View style={styles.modalContainer}>
-      <Text style={styles.modalHeading}>Add Review</Text>
-      <Text style={styles.modalText}>Salon: {booking.businessName}</Text>
-      <Text style={styles.modalText}>Service: {booking.service.ServiceName}</Text>
-      <TextInput
-        style={styles.input}
-        placeholder="Enter your review"
-        multiline
-        numberOfLines={4}
-        value={reviewText}
-        onChangeText={(text) => setReviewText(text)}
-      />
-      <View style={styles.starRatingContainer}>
-        <StarRating rating={rating} onStarPress={setRating} />
-      </View>
-      <TouchableOpacity style={styles.addButton} onPress={handleAddReview}>
-        <Text style={styles.addButtonText}>Add Review</Text>
-      </TouchableOpacity>
-      <TouchableOpacity style={styles.closeButton} onPress={onClose}>
-        <Text style={styles.closeButtonText}>Close</Text>
-      </TouchableOpacity>
-    </View>
+    <ScrollView style={styles.modalContainer}>
+      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+        <Text style={styles.modalHeading}>Add Review</Text>
+        <Text style={styles.modalText}>Salon: {booking.businessName}</Text>
+        <Text style={styles.modalText}>Service: {booking.service.ServiceName}</Text>
+        <TextInput
+          style={styles.input}
+          placeholder="Enter your review"
+          multiline
+          numberOfLines={4}
+          value={reviewText}
+          onChangeText={(text) => setReviewText(text)}
+        />
+        <View style={styles.starRatingContainer}>
+          <StarRating rating={rating} onStarPress={setRating} />
+        </View>
+        <TouchableOpacity style={styles.addButton} onPress={handleAddReview}>
+          <Text style={styles.addButtonText}>Add Review</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.closeButton} onPress={onClose}>
+          <Text style={styles.closeButtonText}>Close</Text>
+        </TouchableOpacity>
+      </KeyboardAvoidingView>
+    </ScrollView>
   );
 }
 
@@ -193,3 +194,4 @@ const styles = StyleSheet.create({
     paddingHorizontal: 5,
   },
 });
+

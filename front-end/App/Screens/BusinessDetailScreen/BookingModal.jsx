@@ -133,12 +133,10 @@ export default function BookingModal({ hideModal, service }) {
             }
         }
     };
-    
-    
 
     return (
-        <ScrollView>
-            <KeyboardAvoidingView style={styles.container}>
+        <ScrollView style={{backgroundColor: Colors.BACKGROUND}}>
+            <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
                 <View style={styles.headerContainer}>
                     <TouchableOpacity
                         style={styles.backButton}

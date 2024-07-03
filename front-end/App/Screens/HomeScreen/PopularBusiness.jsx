@@ -4,6 +4,8 @@ import Heading from '../../Components/Heading';
 import { collection, getDocs, query, limit } from 'firebase/firestore';
 import { db } from '../../Configs/FirebaseConfig';
 import PopularBusinessCard from './PopularBusinessCard';
+import Colors from '../../Utils/Colors';
+
 
 export default function PopularBusiness() {
   const [businessList, setBusinessList] = useState([]);
@@ -39,7 +41,8 @@ export default function PopularBusiness() {
       </View>
 
       {loading ? (
-        <ActivityIndicator size="large" color="black" style={styles.activityIndicator} />
+        <ActivityIndicator size="large"  color={Colors.PRIMARY}
+        style={styles.activityIndicator} />
       ) : (
         <FlatList
           data={businessList}

@@ -161,7 +161,7 @@ export default function ReviewScreen() {
   return (
     <View style={styles.container}>
           <View style={styles.headerContainer}>
-        <PageHeading title="My Bookings" />
+        <PageHeading title="My Reviews" />
         <TouchableOpacity onPress={reloadReviews}>
           {loading ? (
             <ActivityIndicator size="small" color={Colors.WHITE} />

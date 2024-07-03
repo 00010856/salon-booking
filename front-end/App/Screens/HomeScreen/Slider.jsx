@@ -3,6 +3,8 @@ import { View, Text, FlatList, Image, ActivityIndicator } from 'react-native';
 import { collection, query, getDocs } from 'firebase/firestore';
 import { db } from './../../Configs/FirebaseConfig';
 import Heading from '../../Components/Heading';
+import Colors from '../../Utils/Colors';
+
 
 export default function Slider() {
   const [sliderList, setSliderList] = useState([]);
@@ -32,7 +34,8 @@ export default function Slider() {
     <View>
       <Heading text={'#Special offers'} />
       {loading ? (
-        <ActivityIndicator size="large" color="#0000ff" />
+        <ActivityIndicator      size="large"
+        color={Colors.PRIMARY}/>
       ) : (
         <FlatList
           data={sliderList}

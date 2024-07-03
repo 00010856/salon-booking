@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, TextInput, TouchableOpacity, StyleSheet, Alert, Platform, ToastAndroid } from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, StyleSheet, Alert, Platform, ToastAndroid, ScrollView, KeyboardAvoidingView } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import Colors from '../../Utils/Colors';
 import { updateDoc, doc } from 'firebase/firestore';
@@ -73,28 +73,30 @@ export default function EditReviewModal({ visible, onClose, review }) {
   if (!visible) return null;
 
   return (
-    <View style={styles.modalContainer}>
-      <Text style={styles.modalHeading}>Edit Review</Text>
-      <Text style={styles.modalText}>Salon: {review.businessName}</Text>
-      <Text style={styles.modalText}>Service: {review.serviceName}</Text>
-      <TextInput
-        style={styles.input}
-        placeholder="Update your review"
-        multiline
-        numberOfLines={4}
-        value={reviewText}
-        onChangeText={(text) => setReviewText(text)}
-      />
-      <View style={styles.starRatingContainer}>
-        <StarRating rating={rating} onStarPress={setRating} />
-      </View>
-      <TouchableOpacity style={styles.addButton} onPress={handleUpdateReview}>
-        <Text style={styles.addButtonText}>Update Review</Text>
-      </TouchableOpacity>
-      <TouchableOpacity style={styles.closeButton} onPress={onClose}>
-        <Text style={styles.closeButtonText}>Close</Text>
-      </TouchableOpacity>
-    </View>
+    <ScrollView style={styles.modalContainer}>
+      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.keyboardAvoidingContainer}>
+        <Text style={styles.modalHeading}>Edit Review</Text>
+        <Text style={styles.modalText}>Salon: {review.businessName}</Text>
+        <Text style={styles.modalText}>Service: {review.serviceName}</Text>
+        <TextInput
+          style={styles.input}
+          placeholder="Update your review"
+          multiline
+          numberOfLines={4}
+          value={reviewText}
+          onChangeText={(text) => setReviewText(text)}
+        />
+        <View style={styles.starRatingContainer}>
+          <StarRating rating={rating} onStarPress={setRating} />
+        </View>
+        <TouchableOpacity style={styles.addButton} onPress={handleUpdateReview}>
+          <Text style={styles.addButtonText}>Update Review</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.closeButton} onPress={onClose}>
+          <Text style={styles.closeButtonText}>Close</Text>
+        </TouchableOpacity>
+      </KeyboardAvoidingView>
+    </ScrollView>
   );
 }
 
@@ -165,5 +167,9 @@ const styles = StyleSheet.create({
   },
   starContainer: {
     paddingHorizontal: 5,
+  },
+  keyboardAvoidingContainer: {
+    flex: 1,
+    justifyContent: 'center',
   },
 });
