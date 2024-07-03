@@ -50,6 +50,7 @@ export default function EditReviewModal({ visible, onClose, review }) {
       await updateDoc(reviewRef, {
         reviewText,
         rating,
+        updatedAt: new Date(),
       });
   
       console.log("Review updated successfully:", review.id);

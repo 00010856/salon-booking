@@ -129,25 +129,35 @@ export default function ReviewScreen() {
   };
   
 
-  const renderReviewItem = ({ item }) => (
-    <View style={styles.reviewItem}>
-      <Text style={styles.businessName}>{item.businessName}</Text>
-      <Text style={styles.reviewText}>{item.reviewText}</Text>
-      <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 10 }}>
-        <StarRating rating={item.rating} />
+  const renderReviewItem = ({ item }) => {
+    // Determine if the review has been edited
+    const isEdited = !!item.updatedAt && item.createdAt.toMillis() !== item.updatedAt.toMillis();
+  
+    return (
+      <View style={styles.reviewItem}>
+        <Text style={styles.businessName}>{item.businessName}</Text>
+        <Text style={styles.serviceText}>{item.serviceName}</Text>
+        <Text style={styles.reviewText}>
+          {item.reviewText}
+          {isEdited && <Text style={styles.editedText}> (edited)</Text>}
+        </Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 10 }}>
+          <StarRating rating={item.rating} />
+        </View>
+        <Text style={styles.date}>{item.createdAt.toDate().toLocaleDateString()}</Text>
+        <View style={styles.buttonContainer}>
+          <TouchableOpacity style={styles.editButton} onPress={() => handleEditReview(item)}>
+            <Ionicons name="pencil-outline" size={24} color={Colors.SECONDARY} />
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.deleteButton} onPress={() => handleDeleteReview(item.id)}>
+            <Ionicons name="trash-outline" size={24} color={Colors.SECONDARY} />
+          </TouchableOpacity>
+        </View>
       </View>
-      <Text style={styles.date}>{item.createdAt.toDate().toLocaleDateString()}</Text>
-      <View style={styles.buttonContainer}>
-        <TouchableOpacity style={styles.editButton} onPress={() => handleEditReview(item)}>
-          <Ionicons name="pencil-outline" size={24} color={Colors.SECONDARY} />
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.deleteButton} onPress={() => handleDeleteReview(item.id)}>
-          <Ionicons name="trash-outline" size={24} color={Colors.SECONDARY} />
-        </TouchableOpacity>
-      </View>
-    </View>
-  );
-
+    );
+  };
+  
+  
   return (
     <View style={styles.container}>
           <View style={styles.headerContainer}>
@@ -230,7 +240,13 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: 'bold',
     marginBottom: 15,
-    color: Colors.BLACK,
+    color: Colors.PRIMARY,
+  },
+  serviceText: {
+    fontFamily: 'Verdana',
+    fontSize: 16,
+    marginBottom: 10,
+    fontWeight: 'bold'
   },
   reviewText: {
     fontFamily: 'Verdana',
@@ -281,5 +297,11 @@ const styles = StyleSheet.create({
   },
   listContainer: {
     paddingBottom: 20,
+  },
+  editedText: {
+    color: Colors.GRAY,
+    marginLeft: 5,
+    fontSize: 16,
+    fontFamily: 'Verdana'
   },
 });

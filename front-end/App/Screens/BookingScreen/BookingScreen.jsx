@@ -165,34 +165,36 @@ export default function BookingScreen() {
             <Feather name="bookmark" size={20} color={Colors.PRIMARY} />
             <Text style={styles.bookingText}>{item.service.ServiceName}</Text>
           </View>
-          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 5 }}>
             <Feather name="tag" size={20} color={Colors.PRIMARY} />
             <Text style={styles.bookingText}>{item.service.Price}</Text>
           </View>
-          <Text
-            style={[
-              styles.bookingStatus,
-              {
-                backgroundColor: statusBackgroundColor,
-                color: statusColor,
-                borderRadius: 5,
-                overflow: 'hidden',
-                paddingHorizontal: 5,
-                marginTop: 5
-              },
-            ]}
-          >
-            {bookingStatus}
-          </Text>
-          {!item.reviewAdded && bookingStatus === 'Completed' && (
-            <TouchableOpacity style={styles.reviewButton} onPress={() => handleOpenReviewModal(item)}>
-              <Text style={styles.reviewButtonText}>Review</Text>
-            </TouchableOpacity>
-          )}
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7 }}>
+            <Text
+              style={[
+                styles.bookingStatus,
+                {
+                  backgroundColor: statusBackgroundColor,
+                  color: statusColor,
+                  borderRadius: 5,
+                  overflow: 'hidden',
+                  paddingHorizontal: 5,
+                },
+              ]}
+            >
+              {bookingStatus}
+            </Text>
+            {!item.reviewAdded && bookingStatus === 'Completed' && (
+              <TouchableOpacity style={styles.reviewButton} onPress={() => handleOpenReviewModal(item)}>
+                <Text style={styles.reviewButtonText}>Review</Text>
+              </TouchableOpacity>
+            )}
+          </View>
         </View>
       </View>
     );
   };
+  
   
 
   return (
@@ -321,7 +323,7 @@ const styles = StyleSheet.create({
     paddingVertical: 7,   
     borderRadius: 20,      
     backgroundColor: Colors.PRIMARY,
-    marginTop: 10,
+    marginTop: 5,
   },
   reviewButtonText: {
     color: Colors.WHITE,
