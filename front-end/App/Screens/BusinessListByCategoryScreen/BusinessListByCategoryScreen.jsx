@@ -96,7 +96,7 @@ export default function BusinessListByCategoryScreen() {
       } else if (sortBy === 'rating') {
         const ratingA = a.averageRating !== undefined ? a.averageRating : -Infinity;
         const ratingB = b.averageRating !== undefined ? b.averageRating : -Infinity;
-        return sortDirection === 'asc' ? ratingA - ratingB : ratingB - ratingA;
+        return sortDirection === 'asc' ? ratingB - ratingA : ratingA - ratingB;
       }
       return 0;
     });

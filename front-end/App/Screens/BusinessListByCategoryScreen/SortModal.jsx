@@ -9,11 +9,12 @@ const SortModal = ({ visible, onClose, onSelect }) => {
     { label: 'Rating', value: 'rating' }
   ];
 
-  const [selectedOption, setSelectedOption] = React.useState(null);
+  // State to manage selected option
+  const [selectedOption, setSelectedOption] = React.useState('name'); 
 
   const handleSelectOption = (value) => {
-    setSelectedOption(value);
-    onSelect(value);
+    setSelectedOption(value); 
+    onSelect(value); 
   };
 
   return (
