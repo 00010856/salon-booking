@@ -6,12 +6,17 @@ import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { useNavigation } from '@react-navigation/native';
 import Colors from '../../Utils/Colors';
 import { client } from '../../Utils/KindConfig';
+import LanguageModal from './LanguageModal';
+
 
 const ProfileScreen = () => {
   const navigation = useNavigation();
   const { auth, setAuth} = useContext(AuthContext);
 
   const [ userDetail,setUserDetail ] =useState();
+
+  const [isLanguageModalVisible, setLanguageModalVisible] = useState(false);
+
     
   useEffect(() => {
       getUserDetails();
@@ -59,6 +64,10 @@ const ProfileScreen = () => {
     navigation.navigate('review')
   }
 
+  const toggleLanguageModal = () => {
+    setLanguageModalVisible(!isLanguageModalVisible);
+  };
+
   return (
     <View style={styles.container}>
       {/* Profile information */}
@@ -76,11 +85,11 @@ const ProfileScreen = () => {
       </View>
 
       {/* Render profile menu */}
-      <View style={{paddingTop: 70}}>
+      <View style={{paddingTop: 50}}>
         <FlatList
         data={profileMenu}
         renderItem={({item, index}) => (
-          <TouchableOpacity style={{display:'flex', flexDirection:'row', alignItems: 'center', gap: 10, marginBottom: 40, paddingHorizontal: 80}}
+          <TouchableOpacity style={{display:'flex', flexDirection:'row', alignItems: 'center', gap: 10, marginBottom: 30, paddingHorizontal: 80}}
           onPress={item.action}
           >
             <Ionicons name={item.icon} size={40} color={Colors.PRIMARY} />
@@ -90,17 +99,27 @@ const ProfileScreen = () => {
         />
           <TouchableOpacity style={styles.contactButton} onPress={onReviewBtnClick}>
             <MaterialIcons name="rate-review" size={40} color={Colors.PRIMARY}/>
-            <Text style={styles.menuText}>My Review</Text>
+            <Text style={styles.menuText}> My Review</Text>
           </TouchableOpacity>
           <TouchableOpacity style={styles.contactButton} onPress={onMessageBtnClick}>
             <Ionicons name="mail" size={40} color={Colors.PRIMARY}/>
-            <Text style={styles.menuText}>Contact Us</Text>
+            <Text style={styles.menuText}> Contact Us</Text>
           </TouchableOpacity>
+          <TouchableOpacity style={styles.contactButton} onPress={toggleLanguageModal}>
+            <Ionicons name="globe-outline" size={40} color={Colors.PRIMARY} />
+            <Text style={styles.menuText}> Language</Text>
+        </TouchableOpacity>
           <TouchableOpacity style={styles.logoutButton} onPress={handleLogout}>
             <Ionicons name="log-out-sharp" size={50} color={Colors.PRIMARY}/>
             <Text style={styles.menuText}>Log out</Text>
           </TouchableOpacity>
       </View>
+
+        {/* Language Modal */}
+        <LanguageModal 
+        visible={isLanguageModalVisible}
+        onClose={toggleLanguageModal}
+      />
       
     </View>
   );
@@ -163,7 +182,7 @@ const styles = StyleSheet.create({
     flexDirection:'row', 
     alignItems: 'center', 
     gap: 10, 
-    marginBottom: 40, 
+    marginBottom: 30, 
     paddingHorizontal: 80,
   },
   contactButton: {
@@ -171,7 +190,7 @@ const styles = StyleSheet.create({
     flexDirection:'row', 
     alignItems: 'center', 
     gap: 10, 
-    marginBottom: 40, 
+    marginBottom: 30, 
     paddingHorizontal: 80,
   },
 });
